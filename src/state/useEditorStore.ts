@@ -9,6 +9,7 @@ export type ToolId =
   | "brush"
   | "eraser"
   | "text"
+  | "rectSelect"
   | "lasso"
   | "shape";
 
@@ -22,6 +23,7 @@ interface EditorState {
   document: DocumentState | null;
   activeTool: ToolId;
   activeLayerId: string | null;
+  selectionPath: Path2D | null;
 
   zoom: number;
   offset: { x: number; y: number };
@@ -35,6 +37,7 @@ interface EditorState {
 
   setZoom: (zoom: number) => void;
   setOffset: (x: number, y: number) => void;
+  setSelectionPath: (path: Path2D | null) => void;
 
   addLayer: (layer: AnyLayer) => void;
   setActiveLayer: (id: string | null) => void;
@@ -49,6 +52,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   document: null,
   activeTool: "move",
   activeLayerId: null,
+  selectionPath: null,
 
   zoom: 1,
   offset: { x: 0, y: 0 },
@@ -61,7 +65,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setActiveTool(tool) {
-    set({ activeTool: tool });
+    set({ activeTool: tool, selectionPath: null });
+  },
+  
+  setSelectionPath(path) {
+    set({ selectionPath: path });
   },
 
   updateLayer(id, fn) {

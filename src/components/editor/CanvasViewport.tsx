@@ -10,40 +10,73 @@ import { useEditorStore } from "@/state/useEditorStore";
 import { renderDocument } from "@/core/rendering/renderer";
 import { getToolById } from "@/core/tools/registry";
 import type { PointerData, ToolContext } from "@/core/tools/ToolBase";
+import { getSelectionMask } from "@/core/selection/selectionState";
+import { drawMarchingAnts } from "@/core/selection/marchingAnts";
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const animationFrameRef = useRef<number>();
 
   const document = useEditorStore((s) => s.document);
   const activeTool = useEditorStore((s) => s.activeTool);
   const zoom = useEditorStore((s) => s.zoom);
   const offset = useEditorStore((s) => s.offset);
+  const selectionPath = useEditorStore((s) => s.selectionPath);
   const setZoom = useEditorStore((s) => s.setZoom);
   const setOffset = useEditorStore((s) => s.setOffset);
   const pushHistory = useEditorStore((s) => s.pushHistory);
 
-  // Render on every change
+  // Main render loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Setup canvas size
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * window.devicePixelRatio;
-    canvas.height = rect.height * window.devicePixelRatio;
-    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    let time = 0;
 
-    // Apply offset + zoom
-    ctx.save();
-    ctx.translate(offset.x, offset.y);
-    ctx.scale(zoom, zoom);
+    const draw = (now: number) => {
+      time = now / 50; // slow down animation
 
-    renderDocument(ctx, document || null);
+      // Setup canvas size
+      const rect = canvas.getBoundingClientRect();
+      if (
+        canvas.width !== rect.width * window.devicePixelRatio ||
+        canvas.height !== rect.height * window.devicePixelRatio
+      ) {
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      
+      // Apply offset + zoom
+      ctx.save();
+      ctx.translate(offset.x, offset.y);
+      ctx.scale(zoom, zoom);
 
-    ctx.restore();
-  }, [document, zoom, offset]);
+      renderDocument(ctx, document || null);
+      
+      // Draw selection outline (marching ants)
+      const finalSelectionPath = selectionPath;
+      if (finalSelectionPath) {
+        drawMarchingAnts(ctx, finalSelectionPath, time);
+      }
+
+      ctx.restore();
+
+      animationFrameRef.current = requestAnimationFrame(draw);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(draw);
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [document, zoom, offset, selectionPath]);
 
   const tool = getToolById(activeTool);
 
@@ -78,7 +111,7 @@ export function CanvasViewport() {
     tool.onPointerMove(data, toolCtx);
   }
 
-  function handlePointerUp(e: ReactPointerEent<HTMLCanvasElement>) {
+  function handlePointerUp(e: ReactPointerEvent<HTMLCanvasElement>) {
     if (!tool || !tool.onPointerUp) return;
     e.currentTarget.releasePointerCapture(e.pointerId);
     const data = toPointerData(e);

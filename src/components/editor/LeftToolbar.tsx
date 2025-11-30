@@ -1,10 +1,12 @@
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
-import { Brush, Eraser, Move, Type } from "lucide-react";
+import { Brush, Eraser, Move, Type, Square, Lasso } from "lucide-react";
 
 const tools = [
   { id: "move", label: "Move", icon: <Move size={20} /> },
+  { id: "rectSelect", label: "Rectangle Select", icon: <Square size={20} /> },
+  { id: "lasso", label: "Lasso Select", icon: <Lasso size={20} /> },
   { id: "brush", label: "Brush", icon: <Brush size={20} /> },
   { id: "eraser", label: "Eraser", icon: <Eraser size={20} /> },
   { id: "text", label: "Text", icon: <Type size={20} /> },
