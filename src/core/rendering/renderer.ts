@@ -1,9 +1,13 @@
+
 // src/core/rendering/renderer.ts
 
-import type { DocumentState, AnyLayer, VectorLayer, TextLayer } from "@/core/document/types";
+import type { DocumentState, AnyLayer, VectorLayer, TextLayer, RasterLayer } from "@/core/document/types";
 import { getBitmap } from "./bitmapStore";
 import { getSelectionMask } from "../selection/selectionState";
 import { drawMarchingAnts } from "../selection/marchingAnts";
+import { applyAdjustments } from "@/core/adjustments/filterEngine";
+import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
+
 
 export function renderDocument(
   ctx: CanvasRenderingContext2D,
@@ -21,18 +25,31 @@ export function renderDocument(
 
   const orderedLayers: AnyLayer[] = doc.layerOrder
     .map((id) => doc.layers[id])
-    .filter(Boolean)
-    .reverse() as AnyLayer[];
+    .filter(Boolean) as AnyLayer[];
+    
+  const adjustments: AdjustmentLayer[] = [];
 
   orderedLayers.forEach((layer) => {
     if (!layer.visible) return;
+
+    if ((layer as any).type === "adjustment") {
+      adjustments.push(layer as AdjustmentLayer);
+      return;
+    }
 
     ctx.save();
     ctx.globalAlpha = layer.opacity;
 
     if (layer.type === "raster") {
-      const bitmap = getBitmap(layer.bitmapId);
+      const rLayer = layer as RasterLayer;
+      let bitmap = getBitmap(rLayer.bitmapId);
       if (bitmap) {
+        // apply all active adjustments
+        adjustments.forEach(adj => {
+          if (bitmap) { // check again as it's reassigned
+            bitmap = applyAdjustments(bitmap, adj);
+          }
+        });
         ctx.putImageData(bitmap, layer.position.x, layer.position.y);
       }
     }

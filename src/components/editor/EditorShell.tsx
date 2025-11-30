@@ -1,3 +1,4 @@
+
 "use client";
 
 import { TopBar } from "./TopBar";
@@ -29,7 +30,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
         <div className="flex-1 min-h-0">
           <CanvasViewport />
         </div>
-        <div className="h-24 border-t border-border bg-card">
+        <div className="h-28 border-t border-border bg-card">
           <BottomTimeline />
         </div>
       </main>

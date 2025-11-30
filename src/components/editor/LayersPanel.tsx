@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
 import type { AnyLayer } from "@/core/document/types";
+import { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
 
 export function LayersPanel() {
   const document = useEditorStore((s) => s.document);
@@ -20,7 +22,7 @@ export function LayersPanel() {
     const id = "layer-" + crypto.randomUUID().slice(0, 6);
     const newLayer: AnyLayer = {
       id,
-      name: `Layer ${layerOrder.length + 1}`,
+      name: `Layer ${Object.keys(layers).length + 1}`,
       type: "raster",
       visible: true,
       opacity: 1,
@@ -37,12 +39,37 @@ export function LayersPanel() {
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="font-semibold text-sm">Layers</div>
+        <div className="flex gap-2">
         <button
           onClick={handleAddLayer}
           className="px-2 py-1 rounded bg-secondary text-secondary-foreground text-xs hover:bg-accent"
         >
           + Layer
         </button>
+        <button
+          onClick={() => {
+            const id = "adj-" + crypto.randomUUID().slice(0, 6);
+            const adj: AdjustmentLayer = {
+              id,
+              type: "adjustment",
+              name: "Adjustments",
+              visible: true,
+              opacity: 1,
+              blendMode: "normal",
+              position: { x: 0, y: 0 },
+              brightness: 0,
+              contrast: 0,
+              exposure: 0,
+              saturation: 0,
+            };
+            addLayer(adj as AnyLayer);
+            setActiveLayer(id);
+          }}
+          className="px-2 py-1 rounded bg-secondary text-secondary-foreground text-xs hover:bg-accent"
+        >
+          + Adjustment
+        </button>
+        </div>
       </div>
 
       {/* Layers list */}

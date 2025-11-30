@@ -1,8 +1,10 @@
+
 // src/state/useEditorStore.ts
 "use client";
 
 import { create } from "zustand";
 import type { DocumentState, AnyLayer } from "@/core/document/types";
+import { renderDocument } from "@/core/rendering/renderer";
 
 export type ToolId =
   | "move"
@@ -14,10 +16,11 @@ export type ToolId =
   | "rectSelect"
   | "transform";
 
-interface HistoryEntry {
+export interface HistoryEntry {
   id: string;
   label: string;
   document: DocumentState;
+  thumbnail: string;
 }
 
 interface EditorState {
@@ -49,6 +52,19 @@ interface EditorState {
   pushHistory: (label: string) => void;
   undo: () => void;
   redo: () => void;
+  setHistoryIndex: (index: number) => void;
+}
+
+function generateThumbnail(doc: DocumentState) {
+    const canvas = document.createElement("canvas");
+    const thumbWidth = 80;
+    const thumbHeight = (doc.meta.height / doc.meta.width) * thumbWidth;
+    canvas.width = thumbWidth;
+    canvas.height = thumbHeight;
+    const ctx = canvas.getContext("2d")!;
+    ctx.scale(thumbWidth / doc.meta.width, thumbHeight / doc.meta.height);
+    renderDocument(ctx, doc, null, 0);
+    return canvas.toDataURL("image/png");
 }
 
 export const useEditorStore = create<EditorState>((set, get) => ({
@@ -70,7 +86,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setActiveTool(tool) {
     set({ activeTool: tool });
     if (tool !== 'rectSelect' && tool !== 'lasso') {
-        set({selectionPath: null});
+        // set({selectionPath: null});
     }
   },
   
@@ -171,10 +187,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const state = get();
     if (!state.document) return;
 
+    const thumb = generateThumbnail(state.document);
+
     const snapshot: HistoryEntry = {
       id: crypto.randomUUID(),
       label,
       document: structuredClone(state.document),
+      thumbnail: thumb,
     };
 
     const cleaned = state.history.slice(0, state.historyIndex + 1);
@@ -205,5 +224,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       historyIndex: newIndex,
       document: structuredClone(state.history[newIndex].document),
     });
+  },
+  
+  setHistoryIndex(index) {
+    set({ historyIndex: index });
   },
 }));

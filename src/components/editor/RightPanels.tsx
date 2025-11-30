@@ -1,9 +1,11 @@
+
 "use client";
 
 import { LayersPanel } from "./LayersPanel";
 import { BrushPanel } from "./BrushPanel";
 import { TextPanel } from "./TextPanel";
 import { useEditorStore } from "@/state/useEditorStore";
+import AdjustmentsPanel from "./AdjustmentsPanel";
 
 export function RightPanels() {
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -15,6 +17,8 @@ export function RightPanels() {
 
   const showBrushPanel = activeTool === "brush" || activeTool === "eraser";
   const showTextPanel = activeLayer && activeLayer.type === "text";
+  const showAdjustmentsPanel = activeLayer && (activeLayer as any).type === "adjustment";
+
 
   return (
     <div className="h-full flex flex-col gap-4 p-3 text-sm">
@@ -27,6 +31,8 @@ export function RightPanels() {
           <BrushPanel />
         ) : showTextPanel ? (
           <TextPanel />
+        ) : showAdjustmentsPanel ? (
+          <AdjustmentsPanel />
         ) : (
           <div className="text-muted-foreground text-xs">
             Tool / layer settings will appear here…
