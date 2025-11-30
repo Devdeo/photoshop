@@ -1,8 +1,7 @@
 // src/core/rendering/renderer.ts
 
-import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask, VecLayer } from "@/core/document/types";
+import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask } from "@/core/document/types";
 import { getBitmap } from "./bitmapStore";
-import { getSelectionMask } from "../selection/selectionState";
 import { drawMarchingAnts } from "../selection/marchingAnts";
 import { applyAdjustments } from "@/core/adjustments/filterEngine";
 import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
@@ -12,6 +11,7 @@ import { clearLayerCache, getLayerCache, setLayerCache } from "./cacheStore";
 import { getDisplacement } from "../liquify/liquifyState";
 import { applyLiquifyToBitmap } from "../liquify/liquifyEngine";
 import { renderVectorLayer } from "../vector/renderPath";
+import { useEditorStore } from "@/state/useEditorStore";
 
 function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -43,14 +43,48 @@ function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasEle
       tempCanvas.getContext('2d')?.putImageData(bitmap, 0, 0);
       ctx.drawImage(tempCanvas, 0, 0, layer.size.width, layer.size.height);
     }
-  } else if (layer.type === 'text') {
-    const tLayer = layer as TextLayer;
-    ctx.fillStyle = tLayer.color;
-    ctx.font = `${tLayer.fontSize}px system-ui`;
-    ctx.textAlign = tLayer.align;
-    ctx.fillText(tLayer.text || 'Text', 0, tLayer.fontSize);
+  } else if (layer.type === "text") {
+    const t = layer as TextLayer;
+    const lines = (t.text || "").split("\n");
+  
+    const fontDesc = `${t.fontStyle} ${t.fontWeight} ${t.fontSize}px ${t.fontFamily}`;
+    ctx.font = fontDesc;
+    ctx.textAlign = t.align;
+    ctx.textBaseline = "top";
+    ctx.fillStyle = t.color;
+  
+    const lineHeightPx = t.fontSize * t.lineHeight;
+  
+    let x = 0;
+    if (t.align === "center") x = t.size.width / 2;
+    if (t.align === "right") x = t.size.width;
+  
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+  
+      if (t.letterSpacing === 0) {
+        ctx.fillText(line, x, i * lineHeightPx);
+      } else {
+        // manual letter spacing
+        const textWidth = ctx.measureText(line).width + (line.length - 1) * t.letterSpacing;
+        let startX = x;
+        if (t.align === 'center') {
+          startX = x - textWidth / 2;
+        } else if (t.align === 'right') {
+          startX = x - textWidth;
+        }
+
+        let cursorX = startX;
+        const chars = line.split("");
+        chars.forEach((ch) => {
+          ctx.fillText(ch, cursorX, i * lineHeightPx);
+          const w = ctx.measureText(ch).width;
+          cursorX += w + t.letterSpacing;
+        });
+      }
+    }
   } else if (layer.type === 'vector') {
-    renderVectorLayer(ctx, layer as VecLayer);
+    renderVectorLayer(ctx, layer as any);
   }
   return canvas;
 }
@@ -62,14 +96,12 @@ export function renderDocument(
   time: number
 ) {
   const dirty = getDirtyRegion();
-  if (!dirty && !getDisplacement()) {
-    if (selectionPath) {
-        // Redraw for marching ants animation
-        markDirty(0, 0, doc.meta.width, doc.meta.height);
-        renderDocument(ctx, doc, selectionPath, time);
-    }
+  const activeTool = useEditorStore.getState().activeTool;
+  const isAnimating = activeTool === 'lasso' || !!selectionPath;
+
+  if (!dirty && !isAnimating && !getDisplacement()) {
     return;
-  };
+  }
 
   const { x1, y1, x2, y2 } = dirty || { x1: 0, y1: 0, x2: doc.meta.width, y2: doc.meta.height };
   const w = x2 - x1;
@@ -92,7 +124,12 @@ export function renderDocument(
     }
     if ((layer as any).type === 'adjustment') {
       adjustments.push(layer as AdjustmentLayer);
-      clearLayerCache(layer.id); // Adjustments affect all subsequent layers
+      // Adjustments affect all subsequent layers, so we need to clear their cache
+      orderedLayers.forEach(l => {
+        if (doc.layerOrder.indexOf(l.id) > doc.layerOrder.indexOf(layer.id)) {
+          clearLayerCache(l.id);
+        }
+      });
       continue;
     }
     
@@ -101,7 +138,7 @@ export function renderDocument(
     if (!cached) {
       const singleLayerCanvas = renderLayerToCanvas(layer, doc);
 
-      if (adjustments.length > 0 && layer.type === 'raster') {
+      if (adjustments.length > 0 && (layer.type === 'raster' || layer.type === 'vector')) {
           const adjCtx = singleLayerCanvas.getContext('2d')!;
           let bmp = adjCtx.getImageData(0, 0, singleLayerCanvas.width, singleLayerCanvas.height);
           adjustments.forEach(adj => {
@@ -116,10 +153,15 @@ export function renderDocument(
     
     const disp = getDisplacement();
     if (disp && layer.id === useEditorStore.getState().activeLayerId) {
-      const liveCtx = cached.getContext('2d')!;
+      const liveCtx = cached.getContext('2d', { willReadFrequently: true })!;
       let bmp = liveCtx.getImageData(0, 0, cached.width, cached.height);
       const liquified = applyLiquifyToBitmap(bmp, disp);
-      ctx.putImageData(liquified, 0, 0);
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = liquified.width;
+      tempCanvas.height = liquified.height;
+      tempCanvas.getContext('2d')!.putImageData(liquified, 0, 0);
+      ctx.drawImage(tempCanvas, x1, y1, w, h, x1, y1, w, h);
+
     } else {
       ctx.drawImage(cached, x1, y1, w, h, x1, y1, w, h);
     }

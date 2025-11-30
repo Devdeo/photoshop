@@ -18,7 +18,7 @@ export interface LayerMask {
 }
 
 export interface BaseLayer {
-  id: string;
+  id:string;
   name: string;
   type: LayerType;
   visible: boolean;
@@ -44,9 +44,14 @@ export interface RasterLayer extends BaseLayer {
 export interface TextLayer extends BaseLayer {
   type: "text";
   text: string;
+  fontFamily: string;
   fontSize: number;
+  fontWeight: "normal" | "bold";
+  fontStyle: "normal" | "italic";
   color: string;
   align: "left" | "center" | "right";
+  lineHeight: number;      // e.g. 1.2, 1.5
+  letterSpacing: number;   // px
 }
 
 export interface GroupLayer extends BaseLayer {

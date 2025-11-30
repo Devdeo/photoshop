@@ -14,6 +14,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "../ui/slider";
+import { Button } from "../ui/button";
+
+const FONT_FAMILIES = [
+  { label: "Inter", value: "Inter, system-ui, sans-serif" },
+  { label: "System UI", value: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif" },
+  { label: "Serif", value: "Georgia, 'Times New Roman', serif" },
+  { label: "Mono", value: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" },
+];
 
 export function TextPanel() {
   const document = useEditorStore((s) => s.document);
@@ -22,91 +30,158 @@ export function TextPanel() {
 
   if (!document || !activeLayerId) {
     return (
-      <div className="text-xs text-muted-foreground">No text layer selected.</div>
+      <div className="p-3 text-xs text-muted-foreground">
+        Select a text layer to edit its properties.
+      </div>
     );
   }
 
   const layer = document.layers[activeLayerId];
   if (!layer || layer.type !== "text") {
     return (
-      <div className="text-xs text-muted-foreground">Select a text layer to see its properties.</div>
+      <div className="p-3 text-xs text-muted-foreground">
+        Select a text layer to see its properties.
+      </div>
     );
   }
 
-  function update(partial: Partial<TextLayer>) {
-    updateLayer(layer.id, (l) => ({ ...l, ...partial }));
+  const t = layer as TextLayer;
+
+  function update(values: Partial<TextLayer>) {
+    updateLayer(layer.id, (l) => ({ ...l, ...values }));
   }
 
   return (
-    <div className="space-y-4">
-      <div className="font-semibold text-sm">Text Properties</div>
+    <div className="p-3 space-y-4 text-xs">
+      <div className="font-semibold text-sm">Text</div>
 
+      {/* Content */}
       <div className="space-y-2">
-        <Label htmlFor="text-content" className="text-xs">
-          Content
-        </Label>
+        <Label htmlFor="text-content" className="text-xs">Content</Label>
         <Textarea
           id="text-content"
-          value={layer.text}
+          value={t.text}
           onChange={(e) => update({ text: e.target.value })}
-          className="h-20 text-xs"
+          rows={4}
+          className="w-full text-xs"
         />
       </div>
 
+      {/* Font family */}
       <div className="space-y-2">
-        <Label htmlFor="font-size-slider" className="text-xs">
-          Font Size: {layer.fontSize}px
-        </Label>
-        <Slider
-          id="font-size-slider"
-          min={8}
-          max={256}
-          step={1}
-          value={[layer.fontSize]}
-          onValueChange={(v) => update({ fontSize: v[0] })}
-        />
+        <Label htmlFor="font-family-select" className="text-xs">Font</Label>
+        <Select
+          value={t.fontFamily}
+          onValueChange={(v) => update({ fontFamily: v })}
+        >
+          <SelectTrigger id="font-family-select">
+            <SelectValue placeholder="Select a font" />
+          </SelectTrigger>
+          <SelectContent>
+            {FONT_FAMILIES.map((f) => (
+              <SelectItem key={f.value} value={f.value}>
+                {f.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="color-picker" className="text-xs">
-          Color
-        </Label>
-        <div className="flex items-center gap-2">
+      {/* Size & color */}
+      <div className="flex gap-2">
+        <div className="flex-1 space-y-2">
+          <Label htmlFor="font-size-input" className="text-xs">Size</Label>
           <Input
-            id="color-picker"
-            type="color"
-            value={layer.color}
-            onChange={(e) => update({ color: e.target.value })}
-            className="w-10 h-10 p-1 bg-card border-border"
+            id="font-size-input"
+            type="number"
+            min={6}
+            max={200}
+            value={t.fontSize}
+            onChange={(e) => update({ fontSize: Number(e.target.value) || 12 })}
+            className="w-full"
           />
+        </div>
+        <div className="w-16 space-y-2">
+          <Label htmlFor="color-input" className="text-xs">Color</Label>
           <Input
-            type="text"
-            value={layer.color}
+            id="color-input"
+            type="color"
+            value={t.color}
             onChange={(e) => update({ color: e.target.value })}
-            className="flex-1"
+            className="w-full h-10 p-1"
           />
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="text-align" className="text-xs">
-          Alignment
-        </Label>
-        <Select
-          value={layer.align}
-          onValueChange={(v: "left" | "center" | "right") =>
-            update({ align: v })
+      {/* Style row */}
+      <div className="flex gap-2">
+        <Button
+          onClick={() =>
+            update({ fontWeight: t.fontWeight === "bold" ? "normal" : "bold" })
           }
+          variant={t.fontWeight === "bold" ? "secondary" : "outline"}
+          className="flex-1"
         >
-          <SelectTrigger id="text-align">
-            <SelectValue placeholder="Alignment" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="left">Left</SelectItem>
-            <SelectItem value="center">Center</SelectItem>
-            <SelectItem value="right">Right</SelectItem>
-          </SelectContent>
-        </Select>
+          B
+        </Button>
+        <Button
+          onClick={() =>
+            update({ fontStyle: t.fontStyle === "italic" ? "normal" : "italic" })
+          }
+          variant={t.fontStyle === "italic" ? "secondary" : "outline"}
+          className="flex-1 italic"
+        >
+          I
+        </Button>
+      </div>
+
+      {/* Align */}
+      <div className="space-y-2">
+        <Label className="text-xs">Align</Label>
+        <div className="flex gap-1">
+          {(["left", "center", "right"] as const).map((a) => (
+            <Button
+              key={a}
+              onClick={() => update({ align: a })}
+              variant={t.align === a ? "secondary" : "outline"}
+              className="flex-1"
+            >
+              {a[0].toUpperCase()}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Line height & letter spacing */}
+      <div className="flex gap-4">
+        <div className="flex-1 space-y-2">
+          <Label htmlFor="line-height-slider" className="text-xs">
+            Line Height: {t.lineHeight.toFixed(2)}×
+          </Label>
+          <Slider
+            id="line-height-slider"
+            min={0.8}
+            max={2.5}
+            step={0.05}
+            value={[t.lineHeight]}
+            onValueChange={(v) => update({ lineHeight: v[0] })}
+            className="w-full"
+          />
+        </div>
+        <div className="flex-1 space-y-2">
+          <Label htmlFor="letter-spacing-slider" className="text-xs">
+            Spacing: {t.letterSpacing.toFixed(1)} px
+          </Label>
+          <Slider
+            id="letter-spacing-slider"
+            min={-5}
+            max={20}
+            step={0.5}
+            value={[t.letterSpacing]}
+            onValueChange={(v) => update({ letterSpacing: v[0] })}
+            className="w-full"
+          />
+        </div>
       </div>
     </div>
   );

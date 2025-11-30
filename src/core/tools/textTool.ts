@@ -19,12 +19,17 @@ export function createTextTool(): Tool {
       opacity: 1,
       blendMode: "normal",
       position: { x: e.x, y: e.y },
-      size: { width: 150, height: 50 },
+      size: { width: 300, height: 100 },
       rotation: 0,
-      text: "New Text",
+      text: "Double-click to edit",
+      fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
       fontSize: 32,
+      fontWeight: "normal",
+      fontStyle: "normal",
       color: "#ffffff",
       align: "left",
+      lineHeight: 1.3,
+      letterSpacing: 0,
     };
 
     const newDoc = {
