@@ -2,7 +2,7 @@
 
 import LayersPanel from "./LayersPanel";
 
-export default function RightPanels() {
+export function RightPanels() {
   return (
     <div className="h-full flex flex-col p-3">
       <LayersPanel />
