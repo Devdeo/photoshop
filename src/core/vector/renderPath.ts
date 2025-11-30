@@ -33,9 +33,11 @@ export function renderVectorLayer(
       ctx.fill();
     }
 
-    ctx.strokeStyle = layer.stroke;
-    ctx.lineWidth = layer.strokeWidth;
-    ctx.stroke();
+    if (layer.strokeWidth > 0) {
+      ctx.strokeStyle = layer.stroke;
+      ctx.lineWidth = layer.strokeWidth;
+      ctx.stroke();
+    }
   }
 
   ctx.restore();

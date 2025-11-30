@@ -17,7 +17,7 @@ import { getDisplacement, clearLiquify } from "@/core/liquify/liquifyState";
 import { applyLiquifyToBitmap } from "@/core/liquify/liquifyEngine";
 import { getBitmap, setBitmap } from "@/core/rendering/bitmapStore";
 import ExportDialog from "./ExportDialog";
-import { exportDocumentAsPNG } from "@/core/file/imageExporter";
+import { renderDocument } from "@/core/rendering/renderer";
 
 
 export function TopBar() {
@@ -244,8 +244,15 @@ export function TopBar() {
         <span className="w-px h-4 bg-border mx-1" />
         
         <button
-          onClick={() => {
-            if (document) saveAutosave(document);
+          onClick={async () => {
+            if (document) {
+                const canvas = document.createElement("canvas");
+                canvas.width = 160;
+                canvas.height = (document.meta.height / document.meta.width) * 160;
+                const ctx = canvas.getContext("2d")!;
+                await renderDocument(ctx, document, null, 0);
+                saveAutosave(document);
+            }
           }}
           className="px-2 py-1 bg-secondary rounded hover:bg-accent"
         >

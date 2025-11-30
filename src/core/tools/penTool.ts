@@ -22,7 +22,7 @@ export function createPenTool(): Tool {
     // check hit existing point
     if (currentPath) {
       const hit = hitTestPoint(currentPath, e.x, e.y);
-      if (hit && hit.type === "point") {
+      if (hit && hit.type === "anchor") {
         dragPoint = hit.index;
         return;
       }

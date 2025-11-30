@@ -29,7 +29,7 @@ export function createShapeTool(): Tool {
       if (!doc) return;
 
       const vec: VecLayer = {
-        id: crypto.randomUUID(),
+        id: "vector-" + crypto.randomUUID().slice(0, 6),
         type: "vector",
         name: "Shape",
         visible: true,
@@ -81,7 +81,6 @@ export function createShapeTool(): Tool {
             ...doc.layers,
             [tempShape.id]: {
                 ...tempShape,
-                paths: [newPath]
             }
         }
       };
@@ -90,6 +89,9 @@ export function createShapeTool(): Tool {
     },
 
     onPointerUp() {
+        if (tempShape) {
+            useEditorStore.getState().pushHistory("Create Shape");
+        }
       tempShape = null;
     },
   };

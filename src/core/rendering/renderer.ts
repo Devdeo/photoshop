@@ -1,6 +1,6 @@
 // src/core/rendering/renderer.ts
 
-import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask, GroupLayer, SmartObjectLayer } from "@/core/document/types";
+import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask, GroupLayer, SmartObjectLayer, VecLayer } from "@/core/document/types";
 import { getBitmap } from "./bitmapStore";
 import { drawMarchingAnts } from "../selection/marchingAnts";
 import { applyAdjustments } from "@/core/adjustments/filterEngine";
@@ -15,6 +15,7 @@ import { useEditorStore } from "@/state/useEditorStore";
 import { gaussianBlur } from "../filters/gaussian";
 import { motionBlur } from "../filters/motion";
 import { boxBlur } from "../filters/box";
+import { applyLayerStyles } from "./applyLayerStyles";
 
 function applyFilters(canvas: HTMLCanvasElement, layer: AnyLayer): HTMLCanvasElement {
   const filters = layer.filters;
@@ -32,24 +33,8 @@ function applyFilters(canvas: HTMLCanvasElement, layer: AnyLayer): HTMLCanvasEle
   return canvas;
 }
 
-async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise<HTMLCanvasElement | null> {
-  if (layer.type === 'group') return null;
-
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  
-  canvas.width = doc.meta.width;
-  canvas.height = doc.meta.height;
-
-  ctx.globalAlpha = layer.opacity;
-
-  const cx = layer.position.x + layer.size.width / 2;
-  const cy = layer.position.y + layer.size.height / 2;
-  ctx.translate(cx, cy);
-  ctx.rotate(layer.rotation * (Math.PI / 180));
-  ctx.translate(-cx, -cy);
-  ctx.translate(layer.position.x, layer.position.y);
+async function renderLayerContents(ctx: CanvasRenderingContext2D, layer: AnyLayer, doc: DocumentState) {
+  if (layer.type === 'group') return;
 
   if (layer.type === 'raster') {
     const rLayer = layer as RasterLayer;
@@ -107,7 +92,7 @@ async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise
       }
     }
   } else if (layer.type === 'vector') {
-    renderVectorLayer(ctx, layer as any);
+    renderVectorLayer(ctx, layer as VecLayer);
   } else if (layer.type === 'smartobject') {
     const soLayer = layer as SmartObjectLayer;
     let cachedSO = getLayerCache(soLayer.id + '-so-render');
@@ -118,6 +103,30 @@ async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise
     }
     ctx.drawImage(cachedSO, 0, 0, soLayer.size.width, soLayer.size.height);
   }
+}
+
+async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise<HTMLCanvasElement | null> {
+  if (layer.type === 'group') return null;
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  
+  canvas.width = doc.meta.width;
+  canvas.height = doc.meta.height;
+
+  await applyLayerStyles(ctx, layer, async (c, outlineOnly) => {
+    c.globalAlpha = layer.opacity;
+
+    const cx = layer.position.x + layer.size.width / 2;
+    const cy = layer.position.y + layer.size.height / 2;
+    c.translate(cx, cy);
+    c.rotate(layer.rotation * (Math.PI / 180));
+    c.translate(-cx, -cy);
+    c.translate(layer.position.x, layer.position.y);
+
+    await renderLayerContents(c, layer, doc);
+  });
 
   return canvas;
 }
@@ -161,13 +170,13 @@ export async function renderDocument(
           if (!layer || !layer.visible) continue;
 
           if (layer.type === 'group' && !(layer as GroupLayer).collapsed) {
-              flattenLayers((layer as GroupLayer).childrenIds);
+              flattenLayers((layer as GroupLayer).childrenIds.slice().reverse());
           } else {
               orderedLayers.push(layer);
           }
       }
   }
-  flattenLayers(doc.layerOrder);
+  flattenLayers([...doc.layerOrder].reverse());
 
 
   const adjustments: AdjustmentLayer[] = [];
@@ -190,7 +199,7 @@ export async function renderDocument(
     
     let cached = getLayerCache(layer.id);
 
-    if (!cached || layer.filters) {
+    if (!cached || layer.filters || layer.styles) {
       const singleLayerCanvas = await renderLayerToCanvas(layer, doc);
       if (singleLayerCanvas) {
         let canvasToCache = singleLayerCanvas;
@@ -208,7 +217,7 @@ export async function renderDocument(
         }
         
         cached = canvasToCache;
-        if (!layer.filters) { // Don't cache filtered layers as filters are applied dynamically
+        if (!layer.filters && !layer.styles) { // Don't cache filtered/styled layers
             setLayerCache(layer.id, cached);
         }
       }

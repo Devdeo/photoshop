@@ -17,7 +17,7 @@ export default function GuideOverlay() {
   if (!showGuides) return null;
 
   return (
-    <div className="absolute inset-0 pointer-events-none">
+    <div className="absolute inset-0 pointer-events-none z-20">
       {/* Horizontal guides */}
       {hGuides.map((g, idx) => (
         <div

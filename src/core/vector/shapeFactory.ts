@@ -25,6 +25,7 @@ export function createShapePath(type: string, x: number, y: number, w: number, h
         cx2: p.x,
         cy2: p.y,
         smooth: false,
+        selected: false,
       });
     });
   }
@@ -55,6 +56,7 @@ export function createShapePath(type: string, x: number, y: number, w: number, h
         cx2: p.x,
         cy2: p.y,
         smooth: true,
+        selected: false,
       });
     });
   }
@@ -64,23 +66,20 @@ export function createShapePath(type: string, x: number, y: number, w: number, h
     const cy = y + h / 2;
     const rx = w / 2;
     const ry = h / 2;
-    const steps = 24;
+    const kappa = 0.5522848,
+        ox = rx * kappa, // control point offset horizontal
+        oy = ry * kappa, // control point offset vertical
+        xe = x + w,      // x-end
+        ye = y + h,      // y-end
+        xm = x + rx,       // x-middle
+        ym = y + ry;       // y-middle
 
-    for (let i = 0; i < steps; i++) {
-      const a = (i / steps) * Math.PI * 2;
-      const px = cx + Math.cos(a) * rx;
-      const py = cy + Math.sin(a) * ry;
-
-      path.points.push({
-        x: px,
-        y: py,
-        cx1: px,
-        cy1: py,
-        cx2: px,
-        cy2: py,
-        smooth: true,
-      });
-    }
+    const points: VecPoint[] = [];
+    points.push({ x: x, y: ym, cx1: x, cy1: ym - oy, cx2: x, cy2: ym + oy, smooth: true });
+    points.push({ x: xm, y: y, cx1: xm - ox, cy1: y, cx2: xm + ox, cy2: y, smooth: true });
+    points.push({ x: xe, y: ym, cx1: xe, cy1: ym - oy, cx2: xe, cy2: ym + oy, smooth: true });
+    points.push({ x: xm, y: ye, cx1: xm + ox, cy1: ye, cx2: xm - ox, cy2: ye, smooth: true });
+    path.points = points;
   }
 
   if (type === "polygon") {
@@ -102,6 +101,7 @@ export function createShapePath(type: string, x: number, y: number, w: number, h
         cx2: px,
         cy2: py,
         smooth: false,
+        selected: false,
       });
     }
   }
@@ -129,6 +129,7 @@ export function createShapePath(type: string, x: number, y: number, w: number, h
         cx2: px,
         cy2: py,
         smooth: false,
+        selected: false,
       });
     }
   }

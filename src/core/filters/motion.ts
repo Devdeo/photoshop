@@ -22,8 +22,8 @@ export function motionBlur(canvas: HTMLCanvasElement, angle: number, distance: n
   ctx.globalAlpha = 1 / steps;
 
   for (let i = 0; i < steps; i++) {
-    const dx = Math.cos(rad) * (i / (steps-1)) * distance;
-    const dy = Math.sin(rad) * (i / (steps-1)) * distance;
+    const dx = Math.cos(rad) * (i / (steps -1 || 1)) * distance;
+    const dy = Math.sin(rad) * (i / (steps -1 || 1)) * distance;
     ctx.drawImage(tempCanvas, dx, dy);
   }
   

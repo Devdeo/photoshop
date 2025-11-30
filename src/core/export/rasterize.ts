@@ -22,7 +22,7 @@ export async function rasterizeDocument(
 
   // full render using the existing document renderer
   // We pass 0 for time as we don't want animations in the export
-  renderDocument(ctx, doc, null, 0);
+  await renderDocument(ctx, doc, null, 0);
 
   return canvas;
 }

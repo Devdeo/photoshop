@@ -5,26 +5,27 @@ export function gaussianBlur(canvas: HTMLCanvasElement, radius: number) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
+  // Use the built-in filter, which is hardware-accelerated on most browsers.
+  ctx.filter = `blur(${radius}px)`;
+  
   const tempCanvas = document.createElement("canvas");
   tempCanvas.width = canvas.width;
   tempCanvas.height = canvas.height;
-  const tempCtx = tempCanvas.getContext("2d");
-  if (!tempCtx) return canvas;
-
-  // multi-pass blur for better performance and quality
-  const passes = 3;
-  for (let i = 0; i < passes; i++) {
-    // horizontal blur
-    tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
-    tempCtx.filter = `blur(${radius}px 0)`;
-    tempCtx.drawImage(i === 0 ? canvas : tempCanvas, 0, 0);
-    
-    // vertical blur
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.filter = `blur(0 ${radius}px)`;
-    ctx.drawImage(tempCanvas, 0, 0);
+  const tctx = tempCanvas.getContext("2d");
+  if (!tctx) {
+      ctx.filter = 'none';
+      return canvas;
   }
+
+  // Draw the blurred image to a temporary canvas to apply the effect
+  tctx.drawImage(canvas, 0, 0);
+  
+  // Clear the original canvas and reset its filter
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.filter = 'none';
+  
+  // Draw the blurred image back to the original canvas
+  ctx.drawImage(tempCanvas, 0, 0);
 
   return canvas;
 }

@@ -55,7 +55,7 @@ export default function useKeyboardShortcuts(togglePalette: TogglePaletteFn) {
       }
       if ((isCmd && key === "z" && e.shiftKey) || (isCmd && key === "y")) {
         e.preventDefault();
-        redo();
+redo();
         return;
       }
 

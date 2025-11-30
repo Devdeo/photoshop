@@ -3,6 +3,7 @@
 import type { Tool, PointerData } from "./ToolBase";
 import { useEditorStore } from "@/state/useEditorStore";
 import { hitTestPoint, hitTestHandles } from "@/core/vector/pathOps";
+import type { VecLayer } from "../vector/vecTypes";
 
 type DragTarget =
   | { kind: "anchor"; pathIndex: number; pointIndex: number }
@@ -20,7 +21,7 @@ export function createPathSelectTool(): Tool {
 
     if (!doc || !activeLayerId) return;
 
-    const layer = doc.layers[activeLayerId];
+    const layer = doc.layers[activeLayerId] as VecLayer;
     if (!layer || layer.type !== "vector") return;
 
     const x = e.x;
@@ -67,7 +68,7 @@ export function createPathSelectTool(): Tool {
     const activeLayerId = state.activeLayerId;
     if (!doc || !activeLayerId) return;
 
-    const layer = doc.layers[activeLayerId];
+    const layer = doc.layers[activeLayerId] as VecLayer;
     if (!layer || layer.type !== "vector") return;
 
     const { pathIndex, pointIndex, kind } = drag;

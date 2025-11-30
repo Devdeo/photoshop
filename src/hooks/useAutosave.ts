@@ -13,14 +13,14 @@ export default function useAutosave() {
   useEffect(() => {
     if (!editorDocument) return;
 
-    const id = setInterval(() => {
+    const id = setInterval(async () => {
       saveAutosave(editorDocument);
       
       const canvas = document.createElement("canvas");
       canvas.width = 160;
       canvas.height = (editorDocument.meta.height / editorDocument.meta.width) * 160;
       const ctx = canvas.getContext("2d")!;
-      renderDocument(ctx, editorDocument, null, 0);
+      await renderDocument(ctx, editorDocument, null, 0);
       const thumbnail = canvas.toDataURL("image/png");
 
       saveProjectToList(editorDocument.meta.id, thumbnail);

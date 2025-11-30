@@ -21,8 +21,14 @@ export interface VecLayer {
   name: string;
   visible: boolean;
   opacity: number;
+  blendMode: "normal";
+  position: { x: number, y: number };
+  size: { width: number, height: number };
+  rotation: number;
   stroke: string;
   fill: string | null;
   strokeWidth: number;
   paths: VecPath[];
+  styles?: any;
+  filters?: any;
 }

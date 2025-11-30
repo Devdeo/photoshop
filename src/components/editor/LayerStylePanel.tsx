@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { LayerStyles } from "@/core/document/types";
 
 function StyleSection({ title, enabled, onToggle, children }: { title: string, enabled: boolean, onToggle: () => void, children: React.ReactNode }) {
   return (
@@ -58,16 +59,16 @@ export default function LayerStylePanel() {
   const layer = doc.layers[id];
   const styles = layer.styles ?? {};
 
-  function update(section: keyof typeof styles, key: string, value: any) {
+  function update(section: keyof LayerStyles, key: string, value: any) {
     const newStyles = {
       ...styles,
-      [section]: { ...(styles[section] || {}), [key]: value, enabled: true },
+      [section]: { ...(styles[section] || { enabled: false }), [key]: value, enabled: true },
     };
     const newLayers = { ...doc.layers, [id]: { ...layer, styles: newStyles } };
     setDoc({ ...doc, layers: newLayers });
   }
 
-  function toggle(section: keyof typeof styles) {
+  function toggle(section: keyof LayerStyles) {
     const sectionStyles = styles[section] || { enabled: false };
     const newStyles = {
       ...styles,

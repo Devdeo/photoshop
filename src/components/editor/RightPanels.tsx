@@ -36,7 +36,7 @@ export function RightPanels() {
         <LayersPanel />
       </div>
       
-      <div className="border-t border-border pt-3 space-y-4">
+      <div className="border-t border-border pt-3 space-y-4 overflow-y-auto">
         {showBrushPanel && <BrushPanel />}
         {showTextPanel && <TextPanel />}
         {showAdjustmentsPanel && <AdjustmentsPanel />}
@@ -50,7 +50,7 @@ export function RightPanels() {
         
         {showFiltersPanel && !showSmudgePanel && !showLiquifyPanel && <FiltersPanel />}
 
-        {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showFiltersPanel && !showLiquifyPanel && !showSmudgePanel && !showVectorPanel && !activeLayer && (
+        {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showVectorPanel && !activeLayer && (
           <div className="text-muted-foreground text-xs">
             Tool / layer settings will appear here…
           </div>

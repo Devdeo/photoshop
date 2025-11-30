@@ -19,7 +19,7 @@ import { getStraightenAngle } from "@/core/tools/straightenTool";
 import { throttleAnimationFrame } from "@/core/performance/throttle";
 import { clearAllLayerCache } from "@/core/rendering/cacheStore";
 import { markDirty } from "@/core/rendering/dirtyTracker";
-import { AnyLayer } from "@/core/document/types";
+import { AnyLayer, VecLayer } from "@/core/document/types";
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -45,7 +45,7 @@ export function CanvasViewport() {
 
     let time = 0;
 
-    const draw = throttleAnimationFrame(() => {
+    const draw = throttleAnimationFrame(async () => {
       if (!document) return;
       time = performance.now() / 50; // slow down animation
 
@@ -64,7 +64,7 @@ export function CanvasViewport() {
       ctx.translate(offset.x, offset.y);
       ctx.scale(zoom, zoom);
 
-      renderDocument(ctx, document, selectionPath, time);
+      await renderDocument(ctx, document, selectionPath, time);
 
       // Draw transform box for active layer
       if (document && activeLayerId && activeTool === 'transform') {
@@ -148,7 +148,7 @@ export function CanvasViewport() {
         const activeLayer = document.layers[activeLayerId] as AnyLayer;
 
         if (activeLayer && activeLayer.type === "vector") {
-          const vLayer = activeLayer;
+          const vLayer = activeLayer as VecLayer;
 
           ctx.save();
           ctx.translate(offset.x, offset.y);

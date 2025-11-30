@@ -1,20 +1,16 @@
 // src/components/editor/FiltersPanel.tsx
 "use client";
 
-import { useState } from "react";
 import { useEditorStore } from "@/state/useEditorStore";
-import type { AnyLayer, RasterLayer } from "@/core/document/types";
-import { getBitmap, setBitmap } from "@/core/rendering/bitmapStore";
-import { applyBlur, applySharpen, applyNoise } from "@/core/filters/filters";
+import type { AnyLayer } from "@/core/document/types";
 import { Label } from "../ui/label";
 import { Slider } from "../ui/slider";
-import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 
 export default function FiltersPanel() {
   const document = useEditorStore((s) => s.document);
   const activeLayerId = useEditorStore((s) => s.activeLayerId);
   const setDocument = useEditorStore((s) => s.setDocument);
-  const pushHistory = useEditorStore((s) => s.pushHistory);
 
   if (!document || !activeLayerId) {
     return (
@@ -67,7 +63,7 @@ export default function FiltersPanel() {
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
           <Label className="text-xs">Gaussian Blur</Label>
-          <input type="checkbox" checked={filters.gaussian?.enabled ?? false} onChange={() => toggle("gaussian")} />
+          <Checkbox checked={filters.gaussian?.enabled ?? false} onCheckedChange={() => toggle("gaussian")} />
         </div>
         {filters.gaussian?.enabled && (
           <Slider
@@ -82,17 +78,17 @@ export default function FiltersPanel() {
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
           <Label className="text-xs">Motion Blur</Label>
-          <input type="checkbox" checked={filters.motion?.enabled ?? false} onChange={() => toggle("motion")} />
+          <Checkbox checked={filters.motion?.enabled ?? false} onCheckedChange={() => toggle("motion")} />
         </div>
         {filters.motion?.enabled && (
           <>
-            <Label className="text-xs">Angle</Label>
+            <Label className="text-xs">Angle: {filters.motion?.angle?.toFixed(0) ?? 0}°</Label>
             <Slider
               min={0} max={360}
               value={[filters.motion?.angle ?? 0]}
               onValueChange={(v) => update("motion", "angle", v[0])}
             />
-            <Label className="text-xs">Distance</Label>
+            <Label className="text-xs">Distance: {filters.motion?.distance?.toFixed(0) ?? 10}px</Label>
             <Slider
               min={0} max={100}
               value={[filters.motion?.distance ?? 10]}
@@ -106,7 +102,7 @@ export default function FiltersPanel() {
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
           <Label className="text-xs">Box Blur</Label>
-          <input type="checkbox" checked={filters.box?.enabled ?? false} onChange={() => toggle("box")} />
+          <Checkbox checked={filters.box?.enabled ?? false} onCheckedChange={() => toggle("box")} />
         </div>
         {filters.box?.enabled && (
           <Slider
