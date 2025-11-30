@@ -3,14 +3,12 @@
 import type { Tool } from "./ToolBase";
 import { createMoveTool } from "./moveTool";
 import { createBrushTool } from "./brushTool";
+import { createEraserTool } from "./eraserTool";
 
 const toolInstances: Record<string, Tool> = {
   move: createMoveTool(),
   brush: createBrushTool(),
-  eraser: {
-    id: "eraser",
-    cursor: "cell",
-  },
+  eraser: createEraserTool(),
   text: {
     id: "text",
     cursor: "text",

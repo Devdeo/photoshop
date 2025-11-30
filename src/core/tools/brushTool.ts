@@ -1,36 +1,58 @@
 // src/core/tools/brushTool.ts
+"use client";
 
 import type { Tool, PointerData, ToolContext } from "./ToolBase";
 import { smoothPoints } from "./strokeSmoothing";
-import { getBitmap, ensureBitmap, setPixel } from "@/core/rendering/bitmapStore";
+import {
+  getBitmap,
+  ensureBitmap,
+  setPixel,
+} from "@/core/rendering/bitmapStore";
 import { useEditorStore } from "@/state/useEditorStore";
+import { useBrushSettings } from "@/state/useBrushSettings";
+import { brushMask } from "@/core/rendering/brushUtils";
 
 export function createBrushTool(): Tool {
   let drawing = false;
   let last = { x: 0, y: 0 };
-  const brushSize = 12;
 
   function paintDot(bitmap: ImageData, x: number, y: number) {
-    const radius = brushSize / 2;
+    const { size, hardness, color } = useBrushSettings.getState();
+    const r = parseInt(color.slice(1, 3), 16);
+    const g = parseInt(color.slice(3, 5), 16);
+    const b = parseInt(color.slice(5, 7), 16);
 
-    for (let j = -radius; j < radius; j++) {
-      for (let i = -radius; i < radius; i++) {
-        const dx = i;
-        const dy = j;
-        if (dx * dx + dy * dy <= radius * radius) {
-          setPixel(bitmap, x + i, y + j, 255, 255, 255, 255);
+    const radius = size / 2;
+
+    for (let j = -radius; j <= radius; j++) {
+      for (let i = -radius; i <= radius; i++) {
+        const alpha = brushMask(radius, hardness, i, j);
+        if (alpha > 0) {
+          // This is a simple alpha blend. A more correct implementation would
+          // consider the existing pixel color.
+          // For now, we just overwrite.
+          setPixel(
+            bitmap,
+            Math.floor(x + i),
+            Math.floor(y + j),
+            r,
+            g,
+            b,
+            Math.floor(alpha * 255)
+          );
         }
       }
     }
   }
 
   function onPointerDown(e: PointerData, ctx: ToolContext) {
-    const activeLayerId = useEditorStore.getState().activeLayerId;
-    const doc = useEditorStore.getState().document;
+    const state = useEditorStore.getState();
+    const doc = state.document;
+    const activeLayer = state.activeLayerId;
 
-    if (!doc || !activeLayerId) return;
+    if (!doc || !activeLayer) return;
 
-    const layer = doc.layers[activeLayerId];
+    const layer = doc.layers[activeLayer];
     if (layer.type !== "raster") return;
 
     drawing = true;
@@ -43,18 +65,18 @@ export function createBrushTool(): Tool {
     );
 
     last = { x: Math.floor(e.x), y: Math.floor(e.y) };
-
     paintDot(bitmap, last.x, last.y);
   }
 
   function onPointerMove(e: PointerData, ctx: ToolContext) {
     if (!drawing) return;
 
-    const activeLayerId = useEditorStore.getState().activeLayerId;
-    const doc = useEditorStore.getState().document;
-    if (!doc || !activeLayerId) return;
+    const state = useEditorStore.getState();
+    const doc = state.document;
+    const activeLayer = state.activeLayerId;
+    if (!doc || !activeLayer) return;
 
-    const layer = doc.layers[activeLayerId];
+    const layer = doc.layers[activeLayer];
     if (layer.type !== "raster") return;
 
     const bitmap = getBitmap(layer.bitmapId);
@@ -66,9 +88,7 @@ export function createBrushTool(): Tool {
     paintDot(bitmap, Math.floor(last.x), Math.floor(last.y));
   }
 
-  function onPointerUp() {
-    drawing = false;
-  }
+  const onPointerUp = () => (drawing = false);
 
   return {
     id: "brush",
