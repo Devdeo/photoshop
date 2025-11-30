@@ -1,4 +1,3 @@
-
 // src/core/rendering/renderer.ts
 
 import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask, GroupLayer, SmartObjectLayer, VecLayer } from "@/core/document/types";
@@ -9,8 +8,8 @@ import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
 import { applyMaskToBitmap } from "@/core/mask/maskEngine";
 import { clearDirty, getDirtyRegion, markDirty } from "@/core/rendering/dirtyTracker";
 import { clearLayerCache, getLayerCache, setLayerCache } from "@/core/rendering/cacheStore";
-import { getDisplacement } from "../tools/liquify/liquifyState";
-import { applyLiquifyToBitmap } from "../tools/liquify/liquifyEngine";
+import { getDisplacement } from "@/core/tools/liquify/liquifyState";
+import { applyLiquifyToBitmap } from "@/core/liquify/liquifyEngine";
 import { renderVectorLayer } from "../vector/renderPath";
 import { useEditorStore } from "@/state/useEditorStore";
 import { gaussianBlur } from "../filters/gaussian";
@@ -117,7 +116,8 @@ async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise
   canvas.height = doc.meta.height;
   
   const drawFn = async (c: CanvasRenderingContext2D, outlineOnly = false) => {
-      c.globalAlpha = layer.opacity;
+      // Don't apply opacity here, it's part of the compositing stage
+      // c.globalAlpha = layer.opacity;
 
       const cx = layer.position.x + layer.size.width / 2;
       const cy = layer.position.y + layer.size.height / 2;
@@ -164,6 +164,11 @@ export async function renderDocument(
   if (w <= 0 || h <= 0) return;
 
   ctx.clearRect(x1, y1, w, h);
+  
+  // Fill background
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(x1, y1, w, h);
+
 
   const orderedLayers: AnyLayer[] = [];
   function flattenLayers(layerIds: string[]) {
@@ -171,10 +176,9 @@ export async function renderDocument(
           const layer = doc.layers[id];
           if (!layer || !layer.visible) continue;
 
+          orderedLayers.push(layer);
           if (layer.type === 'group' && !(layer as GroupLayer).collapsed) {
               flattenLayers((layer as GroupLayer).childrenIds.slice().reverse());
-          } else {
-              orderedLayers.push(layer);
           }
       }
   }
@@ -227,6 +231,9 @@ export async function renderDocument(
     
     if (!cached) continue;
 
+    ctx.globalAlpha = layer.opacity;
+    ctx.globalCompositeOperation = layer.blendMode;
+
     const disp = getDisplacement();
     if (disp && layer.id === useEditorStore.getState().activeLayerId) {
       const liveCtx = cached.getContext('2d', { willReadFrequently: true })!;
@@ -243,11 +250,13 @@ export async function renderDocument(
     }
   }
 
+  // Reset context
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+
   clearDirty();
 
   if (selectionPath) {
     drawMarchingAnts(ctx, selectionPath, time);
   }
 }
-
-    

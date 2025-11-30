@@ -7,14 +7,28 @@ export type BlendMode =
   | "multiply"
   | "screen"
   | "overlay"
+  | "darken"
+  | "lighten"
+  | "colorDodge"
+  | "colorBurn"
+  | "hardLight"
   | "softLight"
-  | "hardLight";
+  | "difference"
+  | "exclusion"
+  | "hue"
+  | "saturation"
+  | "color"
+  | "luminosity"
+  | "linearBurn"
+  | "linearDodge";
 
 export type LayerType = "raster" | "vector" | "text" | "group" | "adjustment" | "smartobject";
 
 export interface LayerMask {
   id: string;
   bitmapId: string; // grayscale bitmap
+  feather?: number; // feather radius
+  density?: number; // 0-1
 }
 
 export interface LayerStyles {
@@ -89,6 +103,7 @@ export interface BaseLayer {
   type: LayerType;
   visible: boolean;
   opacity: number; // 0–1
+  fillOpacity?: number; // 0-1, affects base content but not all styles
   blendMode: BlendMode;
   position: {
     x: number;
@@ -149,6 +164,7 @@ export interface DocumentMeta {
   height: number;
   createdAt: number;
   updatedAt: number;
+  colorSpace?: 'sRGB' | 'linear';
 }
 
 export interface DocumentState {

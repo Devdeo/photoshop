@@ -4,48 +4,65 @@
 
 @layer base {
   :root {
-    --background: 224 71.4% 4.1%; /* neutral-950 */
-    --foreground: 220 14.3% 95.9%; /* neutral-200 */
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 220 14.3% 95.9%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 220 14.3% 95.9%;
-    --primary: 243 91% 65%; /* indigo-500 */
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 224 30% 15%; /* neutral-800 */
-    --secondary-foreground: 215 13.8% 95.9%; /* neutral-100 */
-    --muted: 224 30% 15%;
-    --muted-foreground: 220 9% 64%; /* neutral-400 */
-    --accent: 243 91% 65%;
-    --accent-foreground: 222.2 84% 4.9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 224 23% 20%; /* neutral-800ish */
-    --input: 224 23% 25%; /* neutral-700ish */
-    --ring: 243 91% 65%;
+    --background: 240 10% 3.9%; /* neutral-950 */
+    --foreground: 0 0% 98%; /* neutral-50 */
+    
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    
+    --primary: 243.8 91.4% 65.1%; /* indigo-500 */
+    --primary-foreground: 240 6.7% 97.5%; /* neutral-100 */
+    
+    --secondary: 240 4.8% 15.9%; /* neutral-800 */
+    --secondary-foreground: 0 0% 98%;
+    
+    --muted: 240 4.8% 15.9%;
+    --muted-foreground: 240 3.7% 62.9%; /* neutral-400 */
+    
+    --accent: 240 4.8% 25.9%; /* neutral-700 */
+    --accent-foreground: 0 0% 98%;
+    
+    --destructive: 0 62.8% 50.6%; /* red-500 */
+    --destructive-foreground: 0 0% 98%;
+    
+    --border: 240 5.9% 10%; /* neutral-900 */
+    --input: 240 5.9% 10%;
+    --ring: 243.8 91.4% 65.1%;
+    
     --radius: 0.5rem;
   }
-
+ 
   .dark {
-    --background: 224 71.4% 4.1%; /* neutral-950 */
-    --foreground: 220 14.3% 95.9%; /* neutral-200 */
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 220 14.3% 95.9%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 220 14.3% 95.9%;
-    --primary: 243 91% 65%; /* indigo-500 */
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 224 30% 15%; /* neutral-800 */
-    --secondary-foreground: 215 13.8% 95.9%; /* neutral-100 */
-    --muted: 224 30% 15%;
-    --muted-foreground: 220 9% 64%; /* neutral-400 */
-    --accent: 243 91% 65%;
-    --accent-foreground: 222.2 84% 4.9%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 224 23% 20%; /* neutral-800ish */
-    --input: 224 23% 25%; /* neutral-700ish */
-    --ring: 243 91% 65%;
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    
+    --primary: 243.8 91.4% 65.1%;
+    --primary-foreground: 240 6.7% 97.5%;
+    
+    --secondary: 240 4.8% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    
+    --muted: 240 4.8% 15.9%;
+    --muted-foreground: 240 3.7% 62.9%;
+    
+    --accent: 240 4.8% 25.9%;
+    --accent-foreground: 0 0% 98%;
+    
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    
+    --border: 240 5.9% 10%;
+    --input: 240 5.9% 10%;
+    --ring: 243.8 91.4% 65.1%;
   }
 }
 
