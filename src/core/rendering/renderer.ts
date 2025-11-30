@@ -1,12 +1,13 @@
 
 // src/core/rendering/renderer.ts
 
-import type { DocumentState, AnyLayer, VectorLayer, TextLayer, RasterLayer } from "@/core/document/types";
+import type { DocumentState, AnyLayer, VectorLayer, TextLayer, RasterLayer, LayerMask } from "@/core/document/types";
 import { getBitmap } from "./bitmapStore";
 import { getSelectionMask } from "../selection/selectionState";
 import { drawMarchingAnts } from "../selection/marchingAnts";
 import { applyAdjustments } from "@/core/adjustments/filterEngine";
 import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
+import { applyMaskToBitmap } from "@/core/mask/maskEngine";
 
 
 export function renderDocument(
@@ -53,12 +54,18 @@ export function renderDocument(
       const rLayer = layer as RasterLayer;
       let bitmap = getBitmap(rLayer.bitmapId);
       if (bitmap) {
-        // apply all active adjustments
+        // apply adjustments
         adjustments.forEach(adj => {
           if (bitmap) { // check again as it's reassigned
             bitmap = applyAdjustments(bitmap, adj);
           }
         });
+        
+        // apply mask if exists
+        if (doc.masks && rLayer.maskId && doc.masks[rLayer.maskId]) {
+          const maskDef = doc.masks[rLayer.maskId] as LayerMask;
+          bitmap = applyMaskToBitmap(bitmap, maskDef);
+        }
 
         // This is slow, but required for rotation/scaling
         const tempCanvas = document.createElement('canvas');

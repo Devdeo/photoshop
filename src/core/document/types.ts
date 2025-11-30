@@ -10,6 +10,11 @@ export type BlendMode =
 
 export type LayerType = "raster" | "vector" | "text" | "group" | "adjustment";
 
+export interface LayerMask {
+  id: string;
+  bitmapId: string; // grayscale bitmap
+}
+
 export interface BaseLayer {
   id: string;
   name: string;
@@ -26,6 +31,7 @@ export interface BaseLayer {
     height: number;
   };
   rotation: number; // degrees
+  maskId?: string;
 }
 
 export interface RasterLayer extends BaseLayer {
@@ -84,4 +90,5 @@ export interface DocumentState {
   meta: DocumentMeta;
   layers: Record<string, AnyLayer>;
   layerOrder: string[];
+  masks?: Record<string, LayerMask>; // optional
 }

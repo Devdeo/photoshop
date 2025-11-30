@@ -28,6 +28,7 @@ interface EditorState {
   activeTool: ToolId;
   activeLayerId: string | null;
   selectionPath: Path2D | null;
+  editingMaskLayerId: string | null;
 
   zoom: number;
   offset: { x: number; y: number };
@@ -39,6 +40,7 @@ interface EditorState {
   setActiveTool: (tool: ToolId) => void;
   updateLayer: (id: string, fn: (l: AnyLayer) => AnyLayer) => void;
   updateLayerPosition: (id: string, x: number, y: number) => void;
+  setEditingMaskLayer: (layerId: string | null) => void;
 
   setZoom: (zoom: number) => void;
   setOffset: (x: number, y: number) => void;
@@ -72,6 +74,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   activeTool: "move",
   activeLayerId: null,
   selectionPath: null,
+  editingMaskLayerId: null,
 
   zoom: 1,
   offset: { x: 0, y: 0 },
@@ -129,6 +132,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ document: newDoc });
   },
 
+  setEditingMaskLayer(layerId) {
+    set({ editingMaskLayerId: layerId });
+  },
+
   setZoom(zoom) {
     const clamped = Math.min(Math.max(zoom, 0.1), 8);
     set({ zoom: clamped });
@@ -165,7 +172,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setActiveLayer(id) {
-    set({ activeLayerId: id });
+    set({ activeLayerId: id, editingMaskLayerId: null });
   },
 
   toggleLayerVisibility(id) {

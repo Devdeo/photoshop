@@ -2,7 +2,8 @@
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
-import type { AnyLayer, AdjustmentLayer } from "@/core/document/types";
+import type { AnyLayer, LayerMask } from "@/core/document/types";
+import { ensureBitmap } from "@/core/rendering/bitmapStore";
 
 export function LayersPanel() {
   const document = useEditorStore((s) => s.document);
@@ -10,6 +11,9 @@ export function LayersPanel() {
   const setActiveLayer = useEditorStore((s) => s.setActiveLayer);
   const toggleLayerVisibility = useEditorStore((s) => s.toggleLayerVisibility);
   const addLayer = useEditorStore((s) => s.addLayer);
+  const editingMaskLayerId = useEditorStore((s) => s.editingMaskLayerId);
+  const setEditingMaskLayer = useEditorStore((s) => s.setEditingMaskLayer);
+  const setDocument = useEditorStore((s) => s.setDocument);
 
   if (!document) {
     return <div className="text-muted-foreground text-xs">No document</div>;
@@ -33,6 +37,61 @@ export function LayersPanel() {
     };
     addLayer(newLayer);
     setActiveLayer(id);
+  }
+
+  function handleToggleMask(layerId: string) {
+    const doc = document;
+    if (!doc) return;
+  
+    const layer = doc.layers[layerId] as AnyLayer;
+    const masks = doc.masks ?? {};
+  
+    // remove mask
+    if (layer.maskId && masks[layer.maskId]) {
+      const newMasks = { ...masks };
+      delete newMasks[layer.maskId];
+  
+      const updatedLayer: AnyLayer = { ...layer };
+      delete (updatedLayer as any).maskId;
+  
+      setDocument({
+        ...doc,
+        masks: newMasks,
+        layers: { ...doc.layers, [layerId]: updatedLayer },
+      });
+      return;
+    }
+  
+    // add mask
+    const maskId = "mask-" + crypto.randomUUID().slice(0, 6);
+  
+    const maskBitmapId = "mask-bitmap-" + maskId;
+    const w = doc.meta.width;
+    const h = doc.meta.height;
+    const imageData = new ImageData(w, h);
+    imageData.data.fill(255);
+    ensureBitmap(maskBitmapId, w, h);
+  
+    const maskDef: LayerMask = {
+      id: maskId,
+      bitmapId: maskBitmapId,
+    };
+  
+    const newMasks = {
+      ...masks,
+      [maskId]: maskDef,
+    };
+  
+    const updatedLayer: AnyLayer = {
+      ...layer,
+      maskId,
+    };
+  
+    setDocument({
+      ...doc,
+      masks: newMasks,
+      layers: { ...doc.layers, [layerId]: updatedLayer },
+    });
   }
 
   return (
@@ -95,14 +154,40 @@ export function LayersPanel() {
             >
               <span>{layer.name}</span>
 
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleLayerVisibility(id);
-                }}
-              >
-                {layer.visible ? "👁" : "🚫"}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleLayerVisibility(id);
+                  }}
+                >
+                  {layer.visible ? "👁" : "🚫"}
+                </button>
+                <button
+                    onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleMask(id);
+                    }}
+                    className="text-xs"
+                >
+                    🎭
+                </button>
+                {layer.maskId && (
+                    <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingMaskLayer(editingMaskLayerId === id ? null : id);
+                    }}
+                    className={`text-[10px] px-1 rounded ${
+                        editingMaskLayerId === id
+                        ? "bg-accent text-accent-foreground"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                    >
+                    edit mask
+                    </button>
+                )}
+              </div>
             </div>
           );
         })}

@@ -17,50 +17,40 @@ export function createBrushTool(): Tool {
   let drawing = false;
   let last = { x: 0, y: 0 };
 
-  function paintDot(bitmap: ImageData, x: number, y: number) {
+  function paintDot(bitmap: ImageData, x: number, y: number, useMask: boolean) {
     const { size, hardness, color } = useBrushSettings.getState();
-    const r = parseInt(color.slice(1, 3), 16);
-    const g = parseInt(color.slice(3, 5), 16);
-    const b = parseInt(color.slice(5, 7), 16);
-
     const radius = size / 2;
-    const mask = getSelectionMask();
+  
+    const r = useMask ? 255 : parseInt(color.slice(1, 3), 16);
+    const g = useMask ? 255 : parseInt(color.slice(3, 5), 16);
+    const b = useMask ? 255 : parseInt(color.slice(5, 7), 16);
+  
+    const selectionMask = getSelectionMask();
     const intX = Math.floor(x);
     const intY = Math.floor(y);
-
+  
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
         const mx = intX + i;
         const my = intY + j;
-
-        // If selection exists, only paint where mask > 0
-        if (mask) {
+  
+        if (selectionMask) {
           if (
             mx < 0 ||
             my < 0 ||
-            mx >= mask.width ||
-            my >= mask.height
+            mx >= selectionMask.width ||
+            my >= selectionMask.height
           ) {
             continue;
           }
-          const mi = (my * mask.width + mx) * 4;
-          if (mask.data[mi] === 0) continue;
+          const mi = (my * selectionMask.width + mx) * 4;
+          if (selectionMask.data[mi] === 0) continue;
         }
-
+  
         const alpha = brushMask(radius, hardness, i, j);
         if (alpha > 0) {
-          // This is a simple alpha blend. A more correct implementation would
-          // consider the existing pixel color.
-          // For now, we just overwrite.
-          setPixel(
-            bitmap,
-            mx,
-            my,
-            r,
-            g,
-            b,
-            Math.floor(alpha * 255)
-          );
+          const a = Math.floor(alpha * 255);
+          setPixel(bitmap, mx, my, r, g, b, a);
         }
       }
     }
@@ -69,24 +59,32 @@ export function createBrushTool(): Tool {
   function onPointerDown(e: PointerData, ctx: ToolContext) {
     const state = useEditorStore.getState();
     const doc = state.document;
-    const activeLayer = state.activeLayerId;
+    const activeLayerId = state.activeLayerId;
+    const editingMaskLayerId = state.editingMaskLayerId;
 
-    if (!doc || !activeLayer) return;
+    if (!doc || !activeLayerId) return;
 
-    const layer = doc.layers[activeLayer];
+    const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
 
+    const useMask = editingMaskLayerId === activeLayerId && layer.maskId;
+    let targetBitmapId = layer.bitmapId;
+
+    if (useMask && doc.masks && layer.maskId && doc.masks[layer.maskId]) {
+      targetBitmapId = doc.masks[layer.maskId]!.bitmapId;
+    }
+
     drawing = true;
-    ctx.startAction("Brush stroke");
+    ctx.startAction(useMask ? "Paint mask" : "Brush stroke");
 
     const bitmap = ensureBitmap(
-      layer.bitmapId,
+      targetBitmapId,
       doc.meta.width,
       doc.meta.height
     );
 
     last = { x: e.x, y: e.y };
-    paintDot(bitmap, last.x, last.y);
+    paintDot(bitmap, last.x, last.y, !!useMask);
   }
 
   function onPointerMove(e: PointerData, ctx: ToolContext) {
@@ -94,19 +92,28 @@ export function createBrushTool(): Tool {
 
     const state = useEditorStore.getState();
     const doc = state.document;
-    const activeLayer = state.activeLayerId;
-    if (!doc || !activeLayer) return;
+    const activeLayerId = state.activeLayerId;
+    const editingMaskLayerId = state.editingMaskLayerId;
 
-    const layer = doc.layers[activeLayer];
+    if (!doc || !activeLayerId) return;
+
+    const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
 
-    const bitmap = getBitmap(layer.bitmapId);
+    const useMask = editingMaskLayerId === activeLayerId && layer.maskId;
+    let targetBitmapId = layer.bitmapId;
+
+    if (useMask && doc.masks && layer.maskId && doc.masks[layer.maskId]) {
+      targetBitmapId = doc.masks[layer.maskId]!.bitmapId;
+    }
+
+    const bitmap = getBitmap(targetBitmapId);
     if (!bitmap) return;
 
     const smoothed = smoothPoints(last, { x: e.x, y: e.y });
     last = { x: smoothed.x, y: smoothed.y };
 
-    paintDot(bitmap, last.x, last.y);
+    paintDot(bitmap, last.x, last.y, !!useMask);
   }
 
   const onPointerUp = () => (drawing = false);
