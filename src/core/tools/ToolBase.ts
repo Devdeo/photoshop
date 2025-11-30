@@ -2,11 +2,14 @@
 
 export interface ToolContext {
   startAction: (label: string) => void;
+  setOffset: (x: number, y: number) => void;
+  getOffset: () => { x: number; y: number };
 }
 
 export interface PointerData {
   x: number;
   y: number;
+  buttons: number;
 }
 
 export interface Tool {

@@ -29,10 +29,12 @@ interface EditorState {
   history: HistoryEntry[];
   historyIndex: number;
 
-  // actions
   setDocument: (doc: DocumentState) => void;
   setActiveTool: (tool: ToolId) => void;
   updateLayer: (id: string, fn: (l: AnyLayer) => AnyLayer) => void;
+
+  setZoom: (zoom: number) => void;
+  setOffset: (x: number, y: number) => void;
 
   pushHistory: (label: string) => void;
   undo: () => void;
@@ -69,6 +71,15 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     };
 
     set({ document: newDoc });
+  },
+
+  setZoom(zoom) {
+    const clamped = Math.min(Math.max(zoom, 0.1), 8);
+    set({ zoom: clamped });
+  },
+
+  setOffset(x, y) {
+    set({ offset: { x, y } });
   },
 
   pushHistory(label) {

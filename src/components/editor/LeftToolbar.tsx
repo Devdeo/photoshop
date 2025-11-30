@@ -1,7 +1,38 @@
+"use client";
+
+import { useEditorStore } from "@/state/useEditorStore";
+import { Brush, Eraser, Move, Type } from "lucide-react";
+
+const tools = [
+  { id: "move", label: "Move", icon: <Move size={20} /> },
+  { id: "brush", label: "Brush", icon: <Brush size={20} /> },
+  { id: "eraser", label: "Eraser", icon: <Eraser size={20} /> },
+  { id: "text", label: "Text", icon: <Type size={20} /> },
+];
+
 export function LeftToolbar() {
+  const activeTool = useEditorStore((s) => s.activeTool);
+  const setActiveTool = useEditorStore((s) => s.setActiveTool);
+
   return (
-    <aside className="w-16 bg-card border-r flex flex-col items-center py-4">
-      <p className="text-sm -rotate-90 whitespace-nowrap">Left Toolbar</p>
-    </aside>
+    <div className="flex-1 flex flex-col items-center py-3 gap-2">
+      {tools.map((tool) => {
+        const isActive = activeTool === tool.id;
+        return (
+          <button
+            key={tool.id}
+            onClick={() => setActiveTool(tool.id as any)}
+            className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-medium transition ${
+              isActive
+                ? "bg-primary text-primary-foreground"
+                : "text-foreground hover:bg-accent"
+            }`}
+            title={tool.label}
+          >
+            {tool.icon}
+          </button>
+        );
+      })}
+    </div>
   );
 }
