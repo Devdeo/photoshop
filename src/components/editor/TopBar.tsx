@@ -1,4 +1,4 @@
-// src/components/editor/TopBar.tsx
+
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
@@ -11,6 +11,7 @@ import {
 import { useEffect, useState } from "react";
 import { createRasterLayerFromFile } from "@/core/file/imageLoader";
 import { exportDocumentAsPNG } from "@/core/file/imageExporter";
+import { saveAutosave, clearAutosave } from "@/core/storage/localAutosave";
 
 export function TopBar() {
   const undo = useEditorStore((s) => s.undo);
@@ -173,7 +174,29 @@ export function TopBar() {
         >
           Deselect
         </button>
+        
+        <span className="w-px h-4 bg-border mx-1" />
+        
+        <button
+          onClick={() => {
+            if (document) saveAutosave(document);
+          }}
+          className="px-2 py-1 bg-secondary rounded hover:bg-accent"
+        >
+          Save Now
+        </button>
 
+        <button
+          onClick={() => {
+            if (confirm("Are you sure you want to reset the project? All unsaved changes will be lost.")) {
+              clearAutosave();
+              location.reload();
+            }
+          }}
+          className="px-2 py-1 bg-destructive/80 text-destructive-foreground rounded hover:bg-destructive"
+        >
+          Reset
+        </button>
       </div>
 
       {/* Right */}

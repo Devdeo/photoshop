@@ -5,16 +5,16 @@ import { TopBar } from "./TopBar";
 import { LeftToolbar } from "./LeftToolbar";
 import { RightPanels } from "./RightPanels";
 import { CanvasViewport } from "./CanvasViewport";
-import { BottomTimeline } from "./BottomTimeline";
-import useEditorInit from "@/hooks/useEditorInit";
 import { Logo } from "../icons/logo";
+import useAutosave from "@/hooks/useAutosave";
+import { HistoryTimeline } from "./BottomTimeline";
 
 interface EditorShellProps {
   projectId: string;
 }
 
 export function EditorShell({ projectId }: EditorShellProps) {
-  useEditorInit(projectId);
+  useAutosave();
 
   return (
     <div className="flex h-screen w-screen bg-muted overflow-hidden">
@@ -31,7 +31,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
           <CanvasViewport />
         </div>
         <div className="h-28 border-t border-border bg-card">
-          <BottomTimeline />
+          <HistoryTimeline />
         </div>
       </main>
 
