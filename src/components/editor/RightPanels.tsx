@@ -38,7 +38,7 @@ export function RightPanels() {
         {showBrushPanel && <BrushPanel />}
         {showTextPanel && <TextPanel />}
         {showAdjustmentsPanel && <AdjustmentsPanel />}
-        {showFiltersPanel && !showSmudgePanel && <FiltersPanel />}
+        {showFiltersPanel && !showSmudgePanel && !showLiquifyPanel && <FiltersPanel />}
         {showLiquifyPanel && <LiquifyPanel />}
         {showSmudgePanel && <SmudgePanel />}
         {showVectorPanel && <VectorPanel />}

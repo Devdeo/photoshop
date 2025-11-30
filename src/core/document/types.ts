@@ -1,5 +1,6 @@
 // src/core/document/types.ts
-import type { VecPath } from '@/core/vector/vecTypes';
+import type { VecLayer } from '@/core/vector/vecTypes';
+import type { AdjustmentLayer } from '@/core/adjustments/adjustmentTypes';
 
 export type BlendMode =
   | "normal"
@@ -40,14 +41,6 @@ export interface RasterLayer extends BaseLayer {
   bitmapId: string;
 }
 
-export interface VecLayer extends BaseLayer {
-  type: "vector";
-  stroke: string;
-  fill: string | null;
-  strokeWidth: number;
-  paths: VecPath[];
-}
-
 export interface TextLayer extends BaseLayer {
   type: "text";
   text: string;
@@ -65,7 +58,8 @@ export type AnyLayer =
   | RasterLayer
   | TextLayer
   | GroupLayer
-  | VecLayer;
+  | VecLayer
+  | AdjustmentLayer;
 
 export interface DocumentMeta {
   id: string;
