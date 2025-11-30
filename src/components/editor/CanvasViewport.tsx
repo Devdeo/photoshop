@@ -1,3 +1,4 @@
+// src/components/editor/CanvasViewport.tsx
 "use client";
 
 import {
@@ -5,13 +6,14 @@ import {
   useRef,
   PointerEvent as ReactPointerEvent,
   WheelEvent,
+  DragEvent,
 } from "react";
 import { useEditorStore } from "@/state/useEditorStore";
 import { renderDocument } from "@/core/rendering/renderer";
 import { getToolById } from "@/core/tools/registry";
 import type { PointerData, ToolContext } from "@/core/tools/ToolBase";
-import { getSelectionMask } from "@/core/selection/selectionState";
 import { drawMarchingAnts } from "@/core/selection/marchingAnts";
+import { createRasterLayerFromFile } from "@/core/file/imageLoader";
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -25,6 +27,7 @@ export function CanvasViewport() {
   const setZoom = useEditorStore((s) => s.setZoom);
   const setOffset = useEditorStore((s) => s.setOffset);
   const pushHistory = useEditorStore((s) => s.pushHistory);
+  const addNewLayer = useEditorStore((s) => s.addNewLayer);
 
   // Main render loop
   useEffect(() => {
@@ -119,12 +122,26 @@ export function CanvasViewport() {
     }
   }
 
+  async function handleDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    if (!e.dataTransfer.files.length) return;
+
+    const file = e.dataTransfer.files[0];
+    if (!file.type.startsWith("image/")) return;
+
+    const layer = await createRasterLayerFromFile(file);
+    addNewLayer(layer);
+    pushHistory("Drop image");
+  }
+
   const cursor = tool?.cursor ?? "default";
 
   return (
     <div
       className="w-full h-full flex items-center justify-center bg-background"
       onWheel={handleWheel}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={handleDrop}
     >
       <div className="relative bg-muted/20 border border-border rounded-lg shadow-lg w-[90%] h-[90%]">
         <canvas

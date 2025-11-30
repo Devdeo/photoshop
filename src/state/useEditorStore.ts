@@ -42,6 +42,7 @@ interface EditorState {
   setSelectionPath: (path: Path2D | null) => void;
 
   addLayer: (layer: AnyLayer) => void;
+  addNewLayer: (layer: AnyLayer) => void;
   setActiveLayer: (id: string | null) => void;
   toggleLayerVisibility: (id: string) => void;
 
@@ -132,6 +133,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     };
 
     set({ document: newDoc });
+  },
+
+  addNewLayer(layer) {
+    const doc = get().document;
+    if (!doc) return;
+  
+    const newDoc: DocumentState = {
+      ...doc,
+      layers: { ...doc.layers, [layer.id]: layer },
+      layerOrder: [layer.id, ...doc.layerOrder],
+    };
+  
+    set({ document: newDoc, activeLayerId: layer.id });
   },
 
   setActiveLayer(id) {

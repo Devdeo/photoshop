@@ -1,3 +1,4 @@
+// src/components/editor/TopBar.tsx
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
@@ -8,6 +9,8 @@ import {
   hasClipboard,
 } from "@/core/selection/clipboard";
 import { useEffect, useState } from "react";
+import { createRasterLayerFromFile } from "@/core/file/imageLoader";
+import { exportDocumentAsPNG } from "@/core/file/imageExporter";
 
 export function TopBar() {
   const undo = useEditorStore((s) => s.undo);
@@ -19,8 +22,8 @@ export function TopBar() {
   const setDocument = useEditorStore((s) => s.setDocument);
   const pushHistory = useEditorStore((s) => s.pushHistory);
   const selectionPath = useEditorStore((s) => s.selectionPath);
+  const addNewLayer = useEditorStore((s) => s.addNewLayer);
   
-  // Force re-render on clipboard or selection change
   const [clipboardState, setClipboardState] = useState(hasClipboard());
   
   useEffect(() => {
@@ -80,6 +83,59 @@ export function TopBar() {
           Redo
         </button>
 
+        <span className="w-px h-4 bg-border mx-1" />
+
+        <label className="px-2 py-1 bg-secondary rounded hover:bg-accent cursor-pointer">
+          Open
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+
+              const layer = await createRasterLayerFromFile(file);
+              addNewLayer(layer);
+              pushHistory("Open image");
+            }}
+          />
+        </label>
+
+        <label className="px-2 py-1 bg-secondary rounded hover:bg-accent cursor-pointer">
+          Import
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+
+              const layer = await createRasterLayerFromFile(file);
+              addNewLayer(layer);
+              pushHistory("Import image");
+            }}
+          />
+        </label>
+
+        <button
+          onClick={async () => {
+            if (!document) return;
+            const blob = await exportDocumentAsPNG(document);
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${document.meta.id}.png`;
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+          className="px-2 py-1 bg-secondary rounded hover:bg-accent"
+        >
+          Export PNG
+        </button>
+        
         <span className="w-px h-4 bg-border mx-1" />
 
         <button
