@@ -1,3 +1,4 @@
+
 // src/components/editor/LeftToolbar/LeftToolbar.tsx
 "use client";
 
@@ -32,7 +33,7 @@ export function LeftToolbar() {
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
 
   return (
-    <div className="flex-1 flex flex-col items-center py-2 gap-1 overflow-y-auto">
+    <div className="flex-1 flex md:flex-col items-center py-2 md:gap-1 overflow-x-auto md:overflow-y-auto">
       {tools.map((tool) => {
         const isActive = activeTool === tool.id;
         return (
@@ -41,7 +42,7 @@ export function LeftToolbar() {
             variant={isActive ? 'primary' : 'ghost'}
             size="icon"
             onClick={() => setActiveTool(tool.id as any)}
-            className={`w-8 h-8 ${isActive ? 'bg-indigo-500 text-black hover:bg-indigo-400' : 'text-neutral-400 hover:text-neutral-50 hover:bg-neutral-800'}`}
+            className={`w-10 h-10 md:w-8 md:h-8 flex-shrink-0 ${isActive ? 'bg-indigo-500 text-black hover:bg-indigo-400' : 'text-neutral-400 hover:text-neutral-50 hover:bg-neutral-800'}`}
             title={tool.label}
           >
             {tool.icon}
@@ -51,3 +52,5 @@ export function LeftToolbar() {
     </div>
   );
 }
+
+    

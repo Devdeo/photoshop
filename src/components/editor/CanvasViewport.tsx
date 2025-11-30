@@ -1,3 +1,4 @@
+
 // src/components/editor/CanvasViewport.tsx
 "use client";
 
@@ -7,6 +8,8 @@ import {
   PointerEvent as ReactPointerEvent,
   WheelEvent,
   DragEvent,
+  useState,
+  TouchEvent as ReactTouchEvent,
 } from "react";
 import { useEditorStore } from "@/state/useEditorStore";
 import { renderDocument } from "@/core/rendering/renderer";
@@ -17,6 +20,21 @@ import { clearAllLayerCache } from "@/core/rendering/cacheStore";
 import { markDirty } from "@/core/rendering/dirtyTracker";
 import { useHistoryStore } from "@/state/useHistoryStore";
 import { useSnap } from "@/hooks/useSnap";
+
+// Function to calculate distance between two touch points
+function getTouchDistance(t1: React.Touch, t2: React.Touch): number {
+  return Math.sqrt(
+    Math.pow(t1.clientX - t2.clientX, 2) + Math.pow(t1.clientY - t2.clientY, 2)
+  );
+}
+
+// Function to calculate the center of two touch points
+function getTouchCenter(t1: React.Touch, t2: React.Touch): { x: number, y: number } {
+  return {
+    x: (t1.clientX + t2.clientX) / 2,
+    y: (t1.clientY + t2.clientY) / 2,
+  };
+}
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -35,6 +53,11 @@ export function CanvasViewport() {
   const setActiveLayer = useEditorStore((s) => s.setActiveLayer);
   const pushHistory = useHistoryStore(s => s.pushHistory);
   const { snapPosition } = useSnap();
+
+  // State for gesture handling
+  const [lastTouchDistance, setLastTouchDistance] = useState<number | null>(null);
+  const [lastTouchCenter, setLastTouchCenter] = useState<{ x: number, y: number } | null>(null);
+  const isGestureRef = useRef(false);
 
   // Main render loop
   useEffect(() => {
@@ -99,24 +122,29 @@ export function CanvasViewport() {
     snapPosition: snapPosition,
   };
 
-  const toPointerData = (e: ReactPointerEvent<HTMLCanvasElement>): PointerData => {
-    const rect = e.currentTarget.getBoundingClientRect();
+  const toPointerData = (e: ReactPointerEvent<HTMLCanvasElement> | React.Touch): PointerData => {
+    const rect = canvasRef.current!.getBoundingClientRect();
     const x = (e.clientX - rect.left - offset.x) / zoom;
     const y = (e.clientY - rect.top - offset.y) / zoom;
+    
+    let pressure = 0.5; // Default for mouse
+    if ('pressure' in e) pressure = e.pressure;
+    if ('force' in e) pressure = e.force; // For touch events
 
     return {
       x,
       y,
-      pressure: e.pressure,
-      buttons: e.buttons,
-      shiftKey: e.shiftKey,
-      altKey: e.altKey,
-      ctrlKey: e.ctrlKey,
-      metaKey: e.metaKey
+      pressure: pressure,
+      buttons: 'buttons' in e ? e.buttons : 1, // Assume left-click for touch
+      shiftKey: 'shiftKey' in e ? e.shiftKey : false,
+      altKey: 'altKey' in e ? e.altKey : false,
+      ctrlKey: 'ctrlKey' in e ? e.ctrlKey : false,
+      metaKey: 'metaKey' in e ? e.metaKey : false,
     };
   }
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (isGestureRef.current) return;
     if (!activeTool || !activeTool.onPointerDown || !document) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const data = toPointerData(e);
@@ -124,12 +152,17 @@ export function CanvasViewport() {
   }
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (isGestureRef.current) return;
     if (!activeTool || !activeTool.onPointerMove || !document) return;
     const data = toPointerData(e);
     activeTool.onPointerMove(data, {...toolCtx, document});
   }
 
   const handlePointerUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (isGestureRef.current) {
+        isGestureRef.current = false;
+        return;
+    }
     if (!activeTool || !activeTool.onPointerUp || !document) return;
     e.currentTarget.releasePointerCapture(e.pointerId);
     const data = toPointerData(e);
@@ -137,13 +170,12 @@ export function CanvasViewport() {
   }
 
   const handleWheel = (e: WheelEvent<HTMLDivElement>) => {
+    e.preventDefault();
     if (e.ctrlKey || e.metaKey) {
-      e.preventDefault();
       const delta = e.deltaY * 0.005;
       const newZoom = zoom * (1 - delta);
       setZoom(newZoom);
     } else {
-        e.preventDefault();
         const newOffset = {
             x: offset.x - e.deltaX,
             y: offset.y - e.deltaY
@@ -164,14 +196,71 @@ export function CanvasViewport() {
     pushHistory("Drop image");
   }
 
+  // --- GESTURE HANDLERS ---
+  const handleTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2) {
+        isGestureRef.current = true;
+        setLastTouchDistance(getTouchDistance(e.touches[0], e.touches[1]));
+        setLastTouchCenter(getTouchCenter(e.touches[0], e.touches[1]));
+    } else if (e.touches.length === 1) {
+        if (!activeTool || !activeTool.onPointerDown || !document) return;
+        const data = toPointerData(e.touches[0]);
+        activeTool.onPointerDown(data, {...toolCtx, document});
+    }
+  }
+
+  const handleTouchMove = (e: ReactTouchEvent<HTMLDivElement>) => {
+    e.preventDefault(); // Prevent scrolling page
+    if (e.touches.length === 2 && lastTouchDistance && lastTouchCenter) {
+      const newDist = getTouchDistance(e.touches[0], e.touches[1]);
+      const newCenter = getTouchCenter(e.touches[0], e.touches[1]);
+      
+      // Zoom
+      const scale = newDist / lastTouchDistance;
+      const newZoom = zoom * scale;
+      setZoom(newZoom);
+
+      // Pan
+      const dx = newCenter.x - lastTouchCenter.x;
+      const dy = newCenter.y - lastTouchCenter.y;
+      setOffset(offset.x + dx, offset.y + dy);
+
+      setLastTouchDistance(newDist);
+      setLastTouchCenter(newCenter);
+    } else if (e.touches.length === 1) {
+        if (!activeTool || !activeTool.onPointerMove || !document) return;
+        const data = toPointerData(e.touches[0]);
+        activeTool.onPointerMove(data, {...toolCtx, document});
+    }
+  }
+
+  const handleTouchEnd = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (e.touches.length < 2) {
+      if (isGestureRef.current) {
+        isGestureRef.current = false;
+      } else {
+        if (!activeTool || !activeTool.onPointerUp || !document) return;
+        // Use changedTouches to get the touch that was lifted
+        const data = toPointerData(e.changedTouches[0]);
+        activeTool.onPointerUp(data, {...toolCtx, document});
+      }
+    }
+    setLastTouchDistance(null);
+    setLastTouchCenter(null);
+  }
+
   const cursor = activeTool?.cursor ?? "default";
 
   return (
     <div
-      className="w-full h-full flex items-center justify-center bg-neutral-900 overflow-hidden"
+      className="w-full h-full flex items-center justify-center bg-neutral-900 overflow-hidden touch-none"
       onWheel={handleWheel}
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
     >
       <div className="relative bg-neutral-950 border border-neutral-700/50 shadow-lg"
         style={{
@@ -195,3 +284,5 @@ export function CanvasViewport() {
     </div>
   );
 }
+
+    
