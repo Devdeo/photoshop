@@ -1,7 +1,19 @@
-// Placeholder for the base tool class
-export abstract class ToolBase {
-  abstract name: string;
-  abstract onMouseDown(): void;
-  abstract onMouseUp(): void;
-  abstract onMouseMove(): void;
+// src/core/tools/ToolBase.ts
+
+export interface ToolContext {
+  startAction: (label: string) => void;
+}
+
+export interface PointerData {
+  x: number;
+  y: number;
+}
+
+export interface Tool {
+  id: string;
+  cursor: string;
+
+  onPointerDown?: (e: PointerData, ctx: ToolContext) => void;
+  onPointerMove?: (e: PointerData, ctx: ToolContext) => void;
+  onPointerUp?: (e: PointerData, ctx: ToolContext) => void;
 }
