@@ -1,14 +1,15 @@
 
 "use client";
 
-import type { Tool, PointerData } from "./ToolBase";
+import type { Tool, PointerData, ToolContext } from "./ToolBase";
 import { useEditorStore } from "@/state/useEditorStore";
 import { useBrushSettings } from "@/state/useBrushSettings";
 import { brushMask } from "@/core/rendering/brushUtils";
 import { getSelectionMask } from "@/core/selection/selectionState";
-import { getBitmap, ensureBitmap, setPixel } from "@/core/rendering/bitmapStore";
+import { getBitmap, ensureBitmap } from "@/core/rendering/bitmapStore";
 import { clearLayerCache } from "../rendering/cacheStore";
 import { markDirty } from "../rendering/dirtyTracker";
+import { smoothPoints } from "./strokeSmoothing";
 
 // module-level state
 let samplePoint: { x: number; y: number } | null = null;
@@ -19,20 +20,14 @@ export function createCloneTool(): Tool {
   let baseBitmap: ImageData | null = null;
   let offset = { x: 0, y: 0 }; // from cursor to sample origin
 
-  function sampleAt(e: PointerData) {
-    samplePoint = { x: Math.floor(e.x), y: Math.floor(e.y) };
-  }
-
-  function paintDot(bitmap: ImageData, x: number, y: number) {
+  const paintDab = (bitmap: ImageData, x: number, y: number) => {
     if (!baseBitmap || !samplePoint) return;
 
-    const { size, hardness } = useBrushSettings.getState();
+    const { size, hardness, opacity } = useBrushSettings.getState();
     const radius = size / 2;
     const mask = getSelectionMask();
     const intX = Math.floor(x);
     const intY = Math.floor(y);
-
-    markDirty(intX - radius, intY - radius, radius * 2, radius * 2);
 
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
@@ -40,32 +35,18 @@ export function createCloneTool(): Tool {
         const dstY = intY + j;
 
         if (mask) {
-          if (
-            dstX < 0 ||
-            dstY < 0 ||
-            dstX >= mask.width ||
-            dstY >= mask.height
-          ) {
-            continue;
-          }
+          if (dstX < 0 || dstY < 0 || dstX >= mask.width || dstY >= mask.height) continue;
           const mi = (dstY * mask.width + dstX) * 4;
           if (mask.data[mi] === 0) continue;
         }
 
-        const alpha = brushMask(radius, hardness, i, j);
-        if (alpha <= 0) continue;
+        const falloff = brushMask(radius, hardness, i, j);
+        if (falloff <= 0) continue;
 
-        const srcX = dstX + offset.x;
-        const srcY = dstY + offset.y;
+        const srcX = Math.floor(dstX + offset.x);
+        const srcY = Math.floor(dstY + offset.y);
 
-        if (
-          srcX < 0 ||
-          srcY < 0 ||
-          srcX >= baseBitmap.width ||
-          srcY >= baseBitmap.height
-        ) {
-          continue;
-        }
+        if (srcX < 0 || srcY < 0 || srcX >= baseBitmap.width || srcY >= baseBitmap.height) continue;
 
         const si = (srcY * baseBitmap.width + srcX) * 4;
         const di = (dstY * bitmap.width + dstX) * 4;
@@ -75,31 +56,23 @@ export function createCloneTool(): Tool {
         const srcB = baseBitmap.data[si + 2];
         const srcA = baseBitmap.data[si + 3];
 
-        const a = alpha; // 0–1 blend factor
+        const blendAmount = falloff * opacity;
 
-        // simple alpha blend over destination
-        const dstR = bitmap.data[di];
-        const dstG = bitmap.data[di + 1];
-        const dstB = bitmap.data[di + 2];
-        const dstA = bitmap.data[di + 3];
+        const oldR = bitmap.data[di];
+        const oldG = bitmap.data[di + 1];
+        const oldB = bitmap.data[di + 2];
+        const oldA = bitmap.data[di + 3];
 
-        const outA = dstA + (srcA - dstA) * a;
-        const outR = dstR + (srcR - dstR) * a;
-        const outG = dstG + (srcG - dstG) * a;
-        const outB = dstB + (srcB - dstB) * a;
-
-        bitmap.data[di] = outR;
-        bitmap.data[di + 1] = outG;
-        bitmap.data[di + 2] = outB;
-        bitmap.data[di + 3] = outA;
+        bitmap.data[di] = oldR + (srcR - oldR) * blendAmount;
+        bitmap.data[di + 1] = oldG + (srcG - oldG) * blendAmount;
+        bitmap.data[di + 2] = oldB + (srcB - oldB) * blendAmount;
+        bitmap.data[di + 3] = oldA + (srcA - oldA) * blendAmount;
       }
     }
   }
 
-  const onPointerDown = (e: PointerData) => {
-    const state = useEditorStore.getState();
-    const doc = state.document;
-    const activeLayerId = state.activeLayerId;
+  const onPointerDown = (e: PointerData, ctx: ToolContext) => {
+    const { document: doc, activeLayerId } = useEditorStore.getState();
 
     if (!doc || !activeLayerId) return;
     const layer = doc.layers[activeLayerId];
@@ -107,47 +80,38 @@ export function createCloneTool(): Tool {
     
     clearLayerCache(activeLayerId);
 
-    // right-click (or secondary button) → set sample
-    if (e.buttons === 2) {
-      sampleAt(e);
+    // Alt+click (or secondary button) -> set sample
+    if (e.altKey || e.buttons === 2) {
+      samplePoint = { x: Math.floor(e.x), y: Math.floor(e.y) };
+      // TODO: Render overlay to show sample point
       return;
     }
+    
+    if (e.buttons !== 1 || !samplePoint) return;
 
-    if (!samplePoint) {
-      // no sample yet, ignore
-      return;
-    }
-
-    const targetBitmap = ensureBitmap(
-      layer.bitmapId,
-      doc.meta.width,
-      doc.meta.height
-    );
+    const targetBitmap = ensureBitmap(layer.bitmapId, doc.meta.width, doc.meta.height);
     const srcBitmap = getBitmap(layer.bitmapId);
     if (!srcBitmap) return;
 
-    // snapshot source for the stroke
-    baseBitmap = new ImageData(srcBitmap.width, srcBitmap.height);
-    baseBitmap.data.set(srcBitmap.data);
+    baseBitmap = new ImageData(srcBitmap.data.slice(), srcBitmap.width, srcBitmap.height);
 
     offset = {
       x: samplePoint.x - Math.floor(e.x),
       y: samplePoint.y - Math.floor(e.y),
     };
 
-    last = { x: Math.floor(e.x), y: Math.floor(e.y) };
+    last = { x: e.x, y: e.y };
     drawing = true;
-    state.pushHistory("Clone stroke");
+    ctx.history.pushHistory("Clone stroke");
 
-    paintDot(targetBitmap, last.x, last.y);
+    paintDab(targetBitmap, last.x, last.y);
+    ctx.setDocument({...doc});
   };
 
-  const onPointerMove = (e: PointerData) => {
-    if (!drawing) return;
+  const onPointerMove = (e: PointerData, ctx: ToolContext) => {
+    if (!drawing || e.buttons !== 1) return;
 
-    const state = useEditorStore.getState();
-    const doc = state.document;
-    const activeLayerId = state.activeLayerId;
+    const { document: doc, activeLayerId } = useEditorStore.getState();
     if (!doc || !activeLayerId) return;
 
     const layer = doc.layers[activeLayerId];
@@ -157,27 +121,47 @@ export function createCloneTool(): Tool {
 
     const bitmap = getBitmap(layer.bitmapId);
     if (!bitmap) return;
+    
+    const { size } = useBrushSettings.getState();
+    const radius = size / 2;
 
-    last = {
-      x: Math.floor(e.x),
-      y: Math.floor(e.y),
-    };
+    const currentPos = smoothPoints(last, {x: e.x, y: e.y});
+    const dist = Math.hypot(currentPos.x - last.x, currentPos.y - last.y);
+    const spacing = radius * 0.2;
+    const steps = Math.max(1, Math.floor(dist / spacing));
+    
+    markDirty(
+      Math.min(last.x, currentPos.x) - radius,
+      Math.min(last.y, currentPos.y) - radius,
+      Math.abs(currentPos.x - last.x) + size,
+      Math.abs(currentPos.y - last.y) + size,
+    );
 
-    paintDot(bitmap, last.x, last.y);
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = last.x + (currentPos.x - last.x) * t;
+        const y = last.y + (currentPos.y - last.y) * t;
+        paintDab(bitmap, x, y);
+    }
+    
+    last = currentPos;
+    ctx.setDocument({...doc});
   };
 
   const onPointerUp = () => {
+    if (drawing) {
+      useEditorStore.getState().setDocument({...useEditorStore.getState().document!});
+    }
     drawing = false;
     baseBitmap = null;
   };
 
   return {
     id: "clone",
+    label: "Clone Stamp",
     cursor: "copy",
     onPointerDown,
     onPointerMove,
     onPointerUp,
   };
 }
-
-    

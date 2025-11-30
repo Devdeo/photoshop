@@ -1,17 +1,15 @@
-
+// src/components/editor/BottomTimeline.tsx
 "use client";
 
-import { useEditorStore } from "@/state/useEditorStore";
-import type { HistoryEntry } from "@/state/useEditorStore";
+import { useHistoryStore } from "@/state/useHistoryStore";
+import type { HistoryEntry } from "@/state/useHistoryStore";
 
 export function HistoryTimeline() {
-  const history = useEditorStore((s) => s.history);
-  const historyIndex = useEditorStore((s) => s.historyIndex);
-  const setDocument = useEditorStore((s) => s.setDocument);
-  const setHistoryIndex = useEditorStore((s) => s.setHistoryIndex);
+  const history = useHistoryStore((s) => s.history);
+  const historyIndex = useHistoryStore((s) => s.historyIndex);
+  const setHistoryIndex = useHistoryStore((s) => s.setHistoryIndex);
 
   function handleHistoryClick(entry: HistoryEntry, index: number) {
-    setDocument(entry.document);
     setHistoryIndex(index);
   }
 

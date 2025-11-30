@@ -1,98 +1,86 @@
+// src/core/tools/shapeTool.ts
 "use client";
 
-import type { Tool, PointerData } from "./ToolBase";
+import type { Tool, PointerData, ToolContext } from "./ToolBase";
 import { useEditorStore } from "@/state/useEditorStore";
 import { createShapePath } from "@/core/vector/shapeFactory";
-import { VecLayer } from "../vector/vecTypes";
+import type { VecLayer } from "../vector/vecTypes";
 
 export function createShapeTool(): Tool {
   let start = { x: 0, y: 0 };
-  let tempShape: VecLayer | null = null;
+  let tempShapeLayer: VecLayer | null = null;
+  let drawing = false;
 
-  let shapeType = "rect";
+  let shapeType = "rect"; // Default shape
   let shapeOptions = {};
 
   return {
     id: "shape",
+    label: "Shape Tool",
     cursor: "crosshair",
 
-    setShapeType(type: string, opts = {}) {
+    // Custom method for this tool
+    setShape(type: string, opts = {}) {
       shapeType = type;
       shapeOptions = opts;
     },
 
-    onPointerDown(e: PointerData) {
+    onPointerDown(e: PointerData, ctx: ToolContext) {
+      if (e.buttons !== 1) return;
+      drawing = true;
       start = { x: e.x, y: e.y };
-
       const s = useEditorStore.getState();
-      const doc = s.document;
-      if (!doc) return;
 
-      const vec: VecLayer = {
+      const newLayer: VecLayer = {
         id: "vector-" + crypto.randomUUID().slice(0, 6),
         type: "vector",
-        name: "Shape",
+        name: `${shapeType.charAt(0).toUpperCase() + shapeType.slice(1)}`,
         visible: true,
         opacity: 1,
         blendMode: "normal",
-        position: {x: 0, y: 0},
-        size: {width: 0, height: 0},
+        position: {x: start.x, y: start.y},
+        size: {width: 1, height: 1},
         rotation: 0,
-        stroke: "#ffffff",
-        fill: "#000000",
+        stroke: "#000000",
+        fill: "#ffffff",
         strokeWidth: 2,
         paths: [],
         styles: {},
         filters: {},
       };
-
-      const newDoc = {
-        ...doc,
-        layers: {
-          ...doc.layers,
-          [vec.id]: vec,
-        },
-        layerOrder: [vec.id, ...doc.layerOrder]
-      }
-
-      tempShape = vec;
-      s.setDocument(newDoc);
-      s.setActiveLayer(vec.id);
+      
+      tempShapeLayer = newLayer;
+      s.addLayer(newLayer);
+      s.setActiveLayer(newLayer.id);
+      ctx.history.pushHistory("Create Shape");
     },
 
-    onPointerMove(e: PointerData) {
-      if (!tempShape) return;
+    onPointerMove(e: PointerData, ctx: ToolContext) {
+      if (!drawing || !tempShapeLayer) return;
       const s = useEditorStore.getState();
-      const doc = s.document;
-      if (!doc) return;
 
       const w = e.x - start.x;
       const h = e.y - start.y;
 
-      const newPath = createShapePath(shapeType, start.x, start.y, w, h, shapeOptions);
-      tempShape.paths = [newPath];
-      tempShape.position = {x: Math.min(start.x, e.x), y: Math.min(start.y, e.y) };
-      tempShape.size = {width: Math.abs(w), height: Math.abs(h)};
-
-
-      const newDoc = {
-        ...doc,
-        layers: {
-            ...doc.layers,
-            [tempShape.id]: {
-                ...tempShape,
-            }
+      const newPath = createShapePath(shapeType, 0, 0, w, h, shapeOptions);
+      
+      s.updateLayer(tempShapeLayer.id, (layer) => {
+        const vecLayer = layer as VecLayer;
+        return {
+          ...vecLayer,
+          paths: [newPath],
+          position: {x: Math.min(start.x, e.x), y: Math.min(start.y, e.y)},
+          size: {width: Math.abs(w), height: Math.abs(h)}
         }
-      };
-
-      s.setDocument(newDoc);
+      });
     },
 
     onPointerUp() {
-        if (tempShape) {
-            useEditorStore.getState().pushHistory("Create Shape");
-        }
-      tempShape = null;
+      if (drawing) {
+        useEditorStore.getState().setDocument({...useEditorStore.getState().document!});
+      }
+      drawing = false;
+      tempShapeLayer = null;
     },
   };
 }

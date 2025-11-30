@@ -1,36 +1,36 @@
-
+// src/core/tools/liquifyTool.ts
 "use client";
 
-import type { Tool, PointerData } from "./ToolBase";
+import type { Tool, PointerData, ToolContext } from "./ToolBase";
 import { useEditorStore } from "@/state/useEditorStore";
 import { startLiquify, applyDisplacement } from "@/core/liquify/liquifyState";
 import { liquifyOperation, LiquifyMode } from "@/core/liquify/liquifyBrush";
 import { markDirty } from "@/core/rendering/dirtyTracker";
 
 export function createLiquifyTool(): Tool {
-  let activeLayer = null;
+  let isDragging = false;
   let last = { x: 0, y: 0 };
   let mode: string = LiquifyMode.PUSH;
   let brushSize = 80;
 
-  const onPointerDown = (e: PointerData) => {
-    const state = useEditorStore.getState();
-    const doc = state.document;
-    const id = state.activeLayerId;
+  const onPointerDown = (e: PointerData, ctx: ToolContext) => {
+    if (e.buttons !== 1) return;
 
-    if (!doc || !id) return;
-    const layer = doc.layers[id];
+    const { document: doc, activeLayerId } = useEditorStore.getState();
+    if (!doc || !activeLayerId) return;
+    const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
 
-    activeLayer = layer;
-
     startLiquify(doc.meta.width, doc.meta.height);
-
+    isDragging = true;
     last = { x: e.x, y: e.y };
   };
 
-  const onPointerMove = (e: PointerData) => {
-    if (!activeLayer) return;
+  const onPointerMove = (e: PointerData, ctx: ToolContext) => {
+    if (!isDragging || e.buttons !== 1) return;
+
+    const { document: doc } = useEditorStore.getState();
+    if (!doc) return;
 
     const dx = e.x - last.x;
     const dy = e.y - last.y;
@@ -44,19 +44,21 @@ export function createLiquifyTool(): Tool {
       brushSize,
       brushSize
     );
-
+    
     last = { x: e.x, y: e.y };
+    ctx.setDocument({...doc});
   };
 
-  const onPointerUp = () => {};
+  const onPointerUp = () => {
+    isDragging = false;
+  };
 
   return {
     id: "liquify",
-    cursor: "none",
+    label: "Liquify",
+    cursor: "none", // Custom cursor should be rendered by the viewport
     onPointerDown,
     onPointerMove,
     onPointerUp,
   };
 }
-
-    

@@ -4,7 +4,7 @@
 
 import type { Tool, PointerData, ToolContext } from "./ToolBase";
 import { smoothPoints } from "./strokeSmoothing";
-import { getBitmap, ensureBitmap, setPixel } from "@/core/rendering/bitmapStore";
+import { getBitmap, ensureBitmap } from "@/core/rendering/bitmapStore";
 import { useEditorStore } from "@/state/useEditorStore";
 import { useBrushSettings } from "@/state/useBrushSettings";
 import { brushMask } from "@/core/rendering/brushUtils";
@@ -16,102 +16,115 @@ export function createEraserTool(): Tool {
   let drawing = false;
   let last = { x: 0, y: 0 };
 
-  function eraseDot(bitmap: ImageData, x: number, y: number, useMask: boolean) {
-    const { size, hardness } = useBrushSettings.getState();
+  const eraseDab = (bitmap: ImageData, x: number, y: number, useMask: boolean) => {
+    const { size, hardness, opacity } = useBrushSettings.getState();
     const radius = size / 2;
-    const selectionMask = getSelectionMask();
     const intX = Math.floor(x);
     const intY = Math.floor(y);
-    
-    markDirty(intX - radius, intY - radius, radius * 2, radius * 2);
-
+  
+    const selectionMask = getSelectionMask();
+  
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
         const mx = intX + i;
         const my = intY + j;
+  
+        if (mx < 0 || my < 0 || mx >= bitmap.width || my >= bitmap.height) {
+          continue;
+        }
 
         if (selectionMask) {
-          if (
-            mx < 0 ||
-            my < 0 ||
-            mx >= selectionMask.width ||
-            my >= selectionMask.height
-          ) {
-            continue;
-          }
           const mi = (my * selectionMask.width + mx) * 4;
           if (selectionMask.data[mi] === 0) continue;
         }
+  
+        const falloff = brushMask(radius, hardness, i, j);
+        if (falloff > 0) {
+          const eraseAmount = falloff * opacity;
+          const idx = (my * bitmap.width + mx) * 4;
 
-        const alpha = brushMask(radius, hardness, i, j);
-        if (alpha > 0) {
-            if (useMask) {
-                // paint black on mask to hide
-                setPixel(bitmap, mx, my, 0, 0, 0, 255);
-            } else {
-                // erase alpha on layer
-                setPixel(bitmap, mx, my, 0, 0, 0, 0);
-            }
+          if (useMask) {
+            // "Erase" mask by painting black
+            const currentAlpha = bitmap.data[idx] / 255;
+            const newAlpha = Math.max(0, currentAlpha - eraseAmount);
+            const val = newAlpha * 255;
+            bitmap.data[idx] = val;
+            bitmap.data[idx+1] = val;
+            bitmap.data[idx+2] = val;
+            bitmap.data[idx+3] = 255;
+          } else {
+            // Erase from layer by reducing alpha
+            const currentAlpha = bitmap.data[idx + 3] / 255;
+            const newAlpha = Math.max(0, currentAlpha - eraseAmount);
+            bitmap.data[idx + 3] = newAlpha * 255;
+          }
         }
       }
     }
   }
 
-  function onPointerDown(e: PointerData, ctx: ToolContext) {
+  const eraseStroke = (bitmap: ImageData, fromX: number, fromY: number, toX: number, toY: number, useMask: boolean) => {
+    const { size } = useBrushSettings.getState();
+    const dist = Math.hypot(toX - fromX, toY - fromY);
+    const spacing = size * 0.2;
+    const steps = Math.max(1, Math.floor(dist / spacing));
+    
+    markDirty(
+      Math.min(fromX, toX) - size/2,
+      Math.min(fromY, toY) - size/2,
+      Math.abs(toX - fromX) + size,
+      Math.abs(toY - fromY) + size
+    );
+
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = fromX + (toX - fromX) * t;
+        const y = fromY + (toY - fromY) * t;
+        eraseDab(bitmap, x, y, useMask);
+    }
+  }
+
+  const onPointerDown = (e: PointerData, ctx: ToolContext) => {
     const state = useEditorStore.getState();
     const doc = state.document;
     const activeLayerId = state.activeLayerId;
     const editingMaskLayerId = state.editingMaskLayerId;
 
-    if (!doc || !activeLayerId) return;
+    if (!doc || !activeLayerId || e.buttons !== 1) return;
 
     const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
 
-    const useMask = editingMaskLayerId === activeLayerId && layer.maskId;
+    const useMask = editingMaskLayerId === activeLayerId && !!layer.maskId;
     let targetBitmapId = layer.bitmapId;
     
-    clearLayerCache(activeLayerId);
-    if (useMask) {
-        clearLayerCache(layer.maskId!);
-    }
-
     if (useMask && doc.masks && layer.maskId && doc.masks[layer.maskId]) {
         targetBitmapId = doc.masks[layer.maskId]!.bitmapId;
     }
+    
+    clearLayerCache(activeLayerId);
+    if (useMask) clearLayerCache(layer.maskId!);
 
     drawing = true;
-    ctx.startAction(useMask ? "Erase from mask" : "Erase");
+    ctx.history.pushHistory(useMask ? "Erase from mask" : "Erase");
 
-    const bitmap = ensureBitmap(
-      targetBitmapId,
-      doc.meta.width,
-      doc.meta.height
-    );
-
+    const bitmap = ensureBitmap(targetBitmapId, doc.meta.width, doc.meta.height);
     last = { x: e.x, y: e.y };
-    eraseDot(bitmap, last.x, last.y, !!useMask);
+    eraseStroke(bitmap, e.x, e.y, e.x, e.y, useMask);
   }
 
-  function onPointerMove(e: PointerData, ctx: ToolContext) {
-    if (!drawing) return;
+  const onPointerMove = (e: PointerData, ctx: ToolContext) => {
+    if (!drawing || e.buttons !== 1) return;
 
-    const state = useEditorStore.getState();
-    const doc = state.document;
-    const activeLayerId = state.activeLayerId;
-    const editingMaskLayerId = state.editingMaskLayerId;
+    const { document: doc, activeLayerId, editingMaskLayerId } = useEditorStore.getState();
+
     if (!doc || !activeLayerId) return;
 
     const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
 
-    const useMask = editingMaskLayerId === activeLayerId && layer.maskId;
+    const useMask = editingMaskLayerId === activeLayerId && !!layer.maskId;
     let targetBitmapId = layer.bitmapId;
-
-    clearLayerCache(activeLayerId);
-    if (useMask) {
-        clearLayerCache(layer.maskId!);
-    }
 
     if (useMask && doc.masks && layer.maskId && doc.masks[layer.maskId]) {
         targetBitmapId = doc.masks[layer.maskId]!.bitmapId;
@@ -119,22 +132,28 @@ export function createEraserTool(): Tool {
 
     const bitmap = getBitmap(targetBitmapId);
     if (!bitmap) return;
+    
+    clearLayerCache(activeLayerId);
+    if (useMask) clearLayerCache(layer.maskId!);
 
     const smoothed = smoothPoints(last, { x: e.x, y: e.y });
-    last = { x: smoothed.x, y: smoothed.y };
-
-    eraseDot(bitmap, last.x, last.y, !!useMask);
+    eraseStroke(bitmap, last.x, last.y, smoothed.x, smoothed.y, useMask);
+    last = smoothed;
   }
 
-  const onPointerUp = () => (drawing = false);
+  const onPointerUp = () => {
+    if (drawing) {
+        useEditorStore.getState().setDocument({...useEditorStore.getState().document!});
+    }
+    drawing = false;
+  };
 
   return {
     id: "eraser",
-    cursor: "cell", // Should be a custom eraser cursor
+    label: "Eraser",
+    cursor: "cell",
     onPointerDown,
     onPointerMove,
     onPointerUp,
   };
 }
-
-    

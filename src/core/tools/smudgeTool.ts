@@ -1,8 +1,7 @@
-
-
+// src/core/tools/smudgeTool.ts
 "use client";
 
-import type { Tool, PointerData } from "./ToolBase";
+import type { Tool, PointerData, ToolContext } from "./ToolBase";
 import { useEditorStore } from "@/state/useEditorStore";
 import { getBitmap, ensureBitmap } from "@/core/rendering/bitmapStore";
 import { brushMask } from "@/core/rendering/brushUtils";
@@ -11,24 +10,67 @@ import { sampleAround } from "@/core/raster/painting/smudgeKernel";
 import { markDirty } from "@/core/rendering/dirtyTracker";
 import { useBrushSettings } from "@/state/useBrushSettings";
 import { clearLayerCache } from "@/core/rendering/cacheStore";
+import { smoothPoints } from "./strokeSmoothing";
 
 export function createSmudgeTool(): Tool {
   let dragging = false;
   let last = { x: 0, y: 0 };
   let cachedSample: number[] | null = null;
 
-  const onPointerDown = (e: PointerData) => {
-    const s = useEditorStore.getState();
-    const doc = s.document;
-    const id = s.activeLayerId;
+  const smudgeDab = (bitmap: ImageData, x: number, y: number) => {
+    if (!cachedSample) return;
 
-    if (!doc || !id) return;
+    const { size, hardness, smudgeStrength } = useBrushSettings.getState();
+    const radius = size / 2;
+    const intX = Math.floor(x);
+    const intY = Math.floor(y);
+    const mask = getSelectionMask();
 
-    const layer = doc.layers[id];
+    for (let j = -radius; j <= radius; j++) {
+      for (let i = -radius; i <= radius; i++) {
+        const xx = intX + i;
+        const yy = intY + j;
+
+        if (xx < 0 || yy < 0 || xx >= bitmap.width || yy >= bitmap.height) continue;
+
+        if (mask) {
+          const mi = (yy * mask.width + xx) * 4;
+          if (mask.data[mi] === 0) continue;
+        }
+
+        const falloff = brushMask(radius, hardness, i, j);
+        if (falloff <= 0) continue;
+
+        const di = (yy * bitmap.width + xx) * 4;
+        const [sr, sg, sb, sa] = cachedSample;
+        const br = bitmap.data[di];
+        const bg = bitmap.data[di + 1];
+        const bb = bitmap.data[di + 2];
+        const ba = bitmap.data[di + 3];
+
+        const blend = falloff * smudgeStrength;
+
+        bitmap.data[di]     = br + (sr - br) * blend;
+        bitmap.data[di + 1] = bg + (sg - bg) * blend;
+        bitmap.data[di + 2] = bb + (sb - bb) * blend;
+        bitmap.data[di + 3] = ba + (sa - ba) * blend;
+      }
+    }
+    // Update the sample with the now smudged area
+    cachedSample = sampleAround(bitmap, intX, intY, radius / 2);
+  }
+
+  const onPointerDown = (e: PointerData, ctx: ToolContext) => {
+    if (e.buttons !== 1) return;
+
+    const { document: doc, activeLayerId } = useEditorStore.getState();
+    if (!doc || !activeLayerId) return;
+
+    const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
-    
-    clearLayerCache(id);
 
+    clearLayerCache(activeLayerId);
+    
     const bmp = getBitmap(layer.bitmapId);
     if (!bmp) return;
 
@@ -38,68 +80,46 @@ export function createSmudgeTool(): Tool {
     last = { x: Math.floor(e.x), y: Math.floor(e.y) };
     dragging = true;
 
-    s.pushHistory("Smudge stroke");
+    ctx.history.pushHistory("Smudge stroke");
   };
 
-  const onPointerMove = (e: PointerData) => {
-    if (!dragging) return;
+  const onPointerMove = (e: PointerData, ctx: ToolContext) => {
+    if (!dragging || e.buttons !== 1) return;
 
-    const s = useEditorStore.getState();
-    const doc = s.document;
-    const id = s.activeLayerId;
-
-    if (!doc || !id) return;
+    const { document: doc, activeLayerId } = useEditorStore.getState();
+    if (!doc || !activeLayerId) return;
     
-    clearLayerCache(id);
-
-    const layer = doc.layers[id];
+    const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
 
+    clearLayerCache(activeLayerId);
+
     const bmp = ensureBitmap(layer.bitmapId, doc.meta.width, doc.meta.height);
-    const mask = getSelectionMask();
-    const { size, hardness, smudgeStrength } = useBrushSettings.getState();
-
-    const x = Math.floor(e.x);
-    const y = Math.floor(e.y);
-
+    const { size } = useBrushSettings.getState();
     const radius = size / 2;
 
-    for (let j = -radius; j <= radius; j++) {
-      for (let i = -radius; i <= radius; i++) {
-        const xx = x + i;
-        const yy = y + j;
+    const currentPos = smoothPoints(last, {x: e.x, y: e.y});
 
-        if (xx < 0 || yy < 0 || xx >= bmp.width || yy >= bmp.height) continue;
+    const dist = Math.hypot(currentPos.x - last.x, currentPos.y - last.y);
+    const spacing = radius * 0.5;
+    const steps = Math.max(1, Math.floor(dist / spacing));
 
-        if (mask) {
-          const mi = (yy * mask.width + xx) * 4;
-          if (mask.data[mi] === 0) continue;
-        }
+    markDirty(
+      Math.min(last.x, currentPos.x) - radius,
+      Math.min(last.y, currentPos.y) - radius,
+      Math.abs(currentPos.x - last.x) + size,
+      Math.abs(currentPos.y - last.y) + size,
+    );
 
-        const f = brushMask(radius, hardness, i, j);
-        if (f <= 0) continue;
-
-        const di = (yy * bmp.width + xx) * 4;
-
-        const [sr, sg, sb, sa] = cachedSample!;
-        const br = bmp.data[di];
-        const bg = bmp.data[di + 1];
-        const bb = bmp.data[di + 2];
-        const ba = bmp.data[di + 3];
-
-        const blend = f * smudgeStrength;
-
-        bmp.data[di]     = br + (sr - br) * blend;
-        bmp.data[di + 1] = bg + (sg - bg) * blend;
-        bmp.data[di + 2] = bb + (sb - bb) * blend;
-        bmp.data[di + 3] = ba + (sa - ba) * blend;
-      }
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = last.x + (currentPos.x - last.x) * t;
+        const y = last.y + (currentPos.y - last.y) * t;
+        smudgeDab(bmp, x, y);
     }
-
-    cachedSample = sampleAround(bmp, x, y, radius / 2);
-    last = { x, y };
-
-    markDirty(x - radius, y - radius, size, size);
+    
+    last = currentPos;
+    ctx.setDocument({...doc});
   };
 
   const onPointerUp = () => {
@@ -109,11 +129,10 @@ export function createSmudgeTool(): Tool {
 
   return {
     id: "smudge",
+    label: "Smudge",
     cursor: "crosshair",
     onPointerDown,
     onPointerMove,
     onPointerUp,
   };
 }
-
-    

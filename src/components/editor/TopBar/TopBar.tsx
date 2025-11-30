@@ -2,6 +2,7 @@
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
+import { useHistoryStore } from "@/state/useHistoryStore";
 import { clearSelection, getSelectionMask } from "@/core/selection/selectionState";
 import {
   copySelectionFromDocument,
@@ -13,22 +14,20 @@ import { createRasterLayerFromFile } from "@/core/file/imageLoader";
 import { saveAutosave, clearAutosave } from "@/core/storage/localAutosave";
 import { getCropBox, clearCrop } from "@/core/crop/cropState";
 import { applyCropToDocument } from "@/core/crop/cropLogic";
-import { getDisplacement, clearLiquify } from "@/core/tools/liquify/liquifyState";
-import { applyLiquifyToBitmap } from "@/core/tools/liquify/liquifyEngine";
+import { getDisplacement, clearLiquify } from "@/core/liquify/liquifyState";
+import { applyLiquifyToBitmap } from "@/core/liquify/liquifyEngine";
 import { getBitmap, setBitmap } from "@/core/rendering/bitmapStore";
 import ExportDialog from "../ExportDialog";
 import { renderDocument } from "@/core/rendering/renderer";
 
 
 export function TopBar() {
-  const undo = useEditorStore((s) => s.undo);
-  const redo = useEditorStore((s) => s.redo);
+  const { undo, redo, pushHistory } = useHistoryStore.getState();
   const zoom = useEditorStore((s) => s.zoom);
   const setZoom = useEditorStore((s) => s.setZoom);
   const document = useEditorStore((s) => s.document);
   const activeLayerId = useEditorStore((s) => s.activeLayerId);
   const setDocument = useEditorStore((s) => s.setDocument);
-  const pushHistory = useEditorStore((s) => s.pushHistory);
   const selectionPath = useEditorStore((s) => s.selectionPath);
   const addNewLayer = useEditorStore((s) => s.addNewLayer);
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -54,13 +53,12 @@ export function TopBar() {
     }
   }
 
-  function handlePaste() {
-    if (!document || !hasClipboard()) return;
-    pushHistory("Paste selection");
-    pasteClipboardAsNewLayer(document).then(newDoc => {
-      if (!newDoc) return;
-      setDocument(newDoc);
-    });
+  async function handlePaste() {
+    if (!document) return;
+    pushHistory("Paste");
+    const newDoc = await pasteClipboardAsNewLayer(document);
+    if (!newDoc) return;
+    setDocument(newDoc);
   }
 
   function handleDeselect() {
@@ -104,11 +102,13 @@ export function TopBar() {
                 const crop = getCropBox();
                 if (!crop || !document) return;
 
+                pushHistory("Crop Document");
                 const newDoc = applyCropToDocument(document, crop);
                 setDocument(newDoc);
                 clearCrop();
+                setActiveTool("move");
               }}
-              className="px-3 py-1 bg-green-600 rounded text-black"
+              className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700"
             >
               Apply Crop
             </button>
@@ -118,7 +118,7 @@ export function TopBar() {
                 clearCrop();
                 setActiveTool("move");
               }}
-              className="px-3 py-1 bg-neutral-700 rounded"
+              className="px-3 py-1 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90"
             >
               Cancel
             </button>
@@ -138,11 +138,11 @@ export function TopBar() {
                 const bmp = getBitmap(layer.bitmapId);
                 if (!bmp) return;
         
+                pushHistory("Liquify");
                 const out = applyLiquifyToBitmap(bmp, disp);
                 setBitmap(layer.bitmapId, out);
         
                 clearLiquify();
-                pushHistory("Liquify Apply");
                 setDocument({ ...document });
                 setActiveTool("move");
               }}
@@ -176,23 +176,6 @@ export function TopBar() {
               const layer = await createRasterLayerFromFile(file);
               addNewLayer(layer);
               pushHistory("Open image");
-            }}
-          />
-        </label>
-
-        <label className="px-2 py-1 bg-secondary rounded hover:bg-accent cursor-pointer">
-          Import
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-
-              const layer = await createRasterLayerFromFile(file);
-              addNewLayer(layer);
-              pushHistory("Import image");
             }}
           />
         </label>
@@ -247,11 +230,6 @@ export function TopBar() {
         <button
           onClick={async () => {
             if (document) {
-                const canvas = document.createElement("canvas");
-                canvas.width = 160;
-                canvas.height = (document.meta.height / document.meta.width) * 160;
-                const ctx = canvas.getContext("2d")!;
-                await renderDocument(ctx, document, null, 0);
                 saveAutosave(document);
             }
           }}
