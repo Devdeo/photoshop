@@ -17,7 +17,9 @@ export type ToolId =
   | "rectSelect"
   | "transform"
   | "crop"
-  | "straighten";
+  | "straighten"
+  | "clone"
+  | "heal";
 
 export interface HistoryEntry {
   id: string;
