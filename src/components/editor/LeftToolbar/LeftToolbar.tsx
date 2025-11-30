@@ -2,7 +2,7 @@
 "use client";
 
 import { useEditorStore, type ToolId } from "@/state/useEditorStore";
-import { Brush, Eraser, Move, Type, Square, Lasso, MousePointer, Crop, RotateCcw, Copy, Droplet, Waves, Hand, Pen, MoveUpLeft } from "lucide-react";
+import { Brush, Eraser, Move, Type, Square, Lasso, MousePointer, Crop, RotateCcw, Copy, Droplet, Waves, Hand, Pen, MoveUpLeft, Sparkles, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const tools: { id: ToolId; label: string; icon: React.ReactNode }[] = [
@@ -22,6 +22,9 @@ const tools: { id: ToolId; label: string; icon: React.ReactNode }[] = [
   { id: "shape", label: "Shape", icon: <div className="w-5 h-5 bg-current rounded-sm" /> },
   { id: "crop", label: "Crop", icon: <Crop size={20} /> },
   { id: "straighten", label: "Straighten", icon: <RotateCcw size={20} /> },
+  // AI Brushes grouped together
+  { id: "aiRemoveBrush", label: "Magic Remove", icon: <Wand2 size={20} /> },
+  { id: "aiFillBrush", label: "Smart Fill", icon: <Sparkles size={20} /> },
 ];
 
 export function LeftToolbar() {
@@ -29,7 +32,7 @@ export function LeftToolbar() {
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
 
   return (
-    <div className="flex-1 flex flex-col items-center py-2 gap-1">
+    <div className="flex-1 flex flex-col items-center py-2 gap-1 overflow-y-auto">
       {tools.map((tool) => {
         const isActive = activeTool === tool.id;
         return (

@@ -5,7 +5,8 @@ import { create } from "zustand";
 import type { DocumentState, AnyLayer } from "@/core/document/types";
 import { renderDocument } from "@/core/rendering/renderer";
 import { startCrop } from "@/core/crop/cropState";
-import { clearDirty, markDirty } from "@/core/rendering/dirtyTracker";
+import { markDirty } from "@/core/rendering/dirtyTracker";
+import { useHistoryStore } from "./useHistoryStore";
 
 export type ToolId =
   | "move"
@@ -23,14 +24,14 @@ export type ToolId =
   | "liquify"
   | "smudge"
   | "pen"
-  | "pathSelect";
-
-export interface HistoryEntry {
-  id: string;
-  label: string;
-  document: DocumentState;
-  thumbnail: string;
-}
+  | "pathSelect"
+  | "aiRemoveBrush"
+  | "aiFillBrush"
+  | "aiDetailBrush"
+  | "aiPortraitBrush"
+  | "aiBlurBrush"
+  | "aiStyleBrush"
+  | "aiRefineBrush";
 
 interface EditorState {
   document: DocumentState | null;
@@ -41,9 +42,6 @@ interface EditorState {
 
   zoom: number;
   offset: { x: number; y: number };
-
-  history: HistoryEntry[];
-  historyIndex: number;
 
   setDocument: (doc: DocumentState) => void;
   setActiveTool: (tool: ToolId) => void;
@@ -59,22 +57,10 @@ interface EditorState {
   setActiveLayer: (id: string | null) => void;
   toggleLayerVisibility: (id: string) => void;
 
-  pushHistory: (label: string) => void;
+  // Actions from useHistoryStore for convenience, but delegated
   undo: () => void;
   redo: () => void;
-  setHistoryIndex: (index: number) => void;
-}
-
-function generateThumbnail(doc: DocumentState) {
-    const canvas = document.createElement("canvas");
-    const thumbWidth = 80;
-    const thumbHeight = (doc.meta.height / doc.meta.width) * thumbWidth;
-    canvas.width = thumbWidth;
-    canvas.height = thumbHeight;
-    const ctx = canvas.getContext("2d")!;
-    ctx.scale(thumbWidth / doc.meta.width, thumbHeight / doc.meta.height);
-    renderDocument(ctx, doc, null, 0);
-    return canvas.toDataURL("image/png");
+  pushHistory: (label: string) => void;
 }
 
 export const useEditorStore = create<EditorState>((set, get) => ({
@@ -86,9 +72,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   zoom: 1,
   offset: { x: 50, y: 50 },
-
-  history: [],
-  historyIndex: -1,
 
   setDocument: (doc) => {
     markDirty(0,0,doc.meta.width,doc.meta.height);
@@ -176,57 +159,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  pushHistory: (label) => {
-    const state = get();
-    if (!state.document) return;
-
-    const thumb = generateThumbnail(state.document);
-
-    const snapshot: HistoryEntry = {
-      id: crypto.randomUUID(),
-      label,
-      document: structuredClone(state.document),
-      thumbnail: thumb,
-    };
-
-    const cleaned = state.history.slice(0, state.historyIndex + 1);
-
-    set({
-      history: [...cleaned, snapshot],
-      historyIndex: cleaned.length,
-    });
-  },
-
-  undo: () => {
-    set(state => {
-      if (state.historyIndex <= 0) return state;
-      const newIndex = state.historyIndex - 1;
-      const doc = structuredClone(state.history[newIndex].document);
-      markDirty(0,0,doc.meta.width,doc.meta.height);
-      return {
-        historyIndex: newIndex,
-        document: doc,
-      };
-    });
-  },
-
-  redo: () => {
-    set(state => {
-      if (state.historyIndex >= state.history.length - 1) return state;
-      const newIndex = state.historyIndex + 1;
-      const doc = structuredClone(state.history[newIndex].document);
-      markDirty(0,0,doc.meta.width,doc.meta.height);
-      return {
-        historyIndex: newIndex,
-        document: doc,
-      };
-    });
-  },
-  
-  setHistoryIndex: (index) => {
-    const state = get();
-    const doc = structuredClone(state.history[index].document);
-    markDirty(0,0,doc.meta.width,doc.meta.height);
-    set({ historyIndex: index, document: doc });
-  },
+  // Delegate history actions to the dedicated history store
+  undo: () => useHistoryStore.getState().undo(),
+  redo: () => useHistoryStore.getState().redo(),
+  pushHistory: (label: string) => useHistoryStore.getState().pushHistory(label),
 }));

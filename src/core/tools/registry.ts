@@ -17,6 +17,7 @@ import { createSmudgeTool } from "./smudgeTool";
 import { createPenTool } from "./penTool";
 import { createPathSelectTool } from "./pathSelectTool";
 import { createShapeTool } from "./shapeTool";
+import { createAIBrushTool } from "./ai/aiBrushTool";
 
 const toolInstances: Record<string, Tool> = {};
 
@@ -37,6 +38,14 @@ export function registerTools() {
     createSmudgeTool(),
     createPenTool(),
     createPathSelectTool(),
+    // AI Brushes
+    createAIBrushTool('aiRemoveBrush', 'Magic Remove'),
+    createAIBrushTool('aiFillBrush', 'Smart Fill'),
+    createAIBrushTool('aiDetailBrush', 'Enhance Detail'),
+    createAIBrushTool('aiPortraitBrush', 'Retouch Portrait'),
+    createAIBrushTool('aiBlurBrush', 'Depth Blur'),
+    createAIBrushTool('aiStyleBrush', 'Style Transfer'),
+    createAIBrushTool('aiRefineBrush', 'Refine Edge'),
   ];
 
   tools.forEach(tool => {
