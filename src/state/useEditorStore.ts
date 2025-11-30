@@ -19,7 +19,8 @@ export type ToolId =
   | "crop"
   | "straighten"
   | "clone"
-  | "heal";
+  | "heal"
+  | "liquify";
 
 export interface HistoryEntry {
   id: string;
@@ -103,38 +104,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setSelectionPath: (path) => set({ selectionPath: path }),
 
   updateLayer: (id, fn) => {
-    const doc = get().document;
-    if (!doc) return;
-
-    const updated = fn(doc.layers[id]);
-    const newDoc: DocumentState = {
-      ...doc,
-      layers: { ...doc.layers, [id]: updated },
-    };
-
-    set({ document: newDoc });
+    set(state => {
+      if (!state.document) return state;
+      const updated = fn(state.document.layers[id]);
+      const newDoc: DocumentState = {
+        ...state.document,
+        layers: { ...state.document.layers, [id]: updated },
+      };
+      return { document: newDoc };
+    });
   },
 
   updateLayerPosition: (id, x, y) => {
-    const doc = get().document;
-    if (!doc) return;
-    const layer = doc.layers[id];
-    if (!layer) return;
+    set(state => {
+      if (!state.document) return state;
+      const layer = state.document.layers[id];
+      if (!layer) return state;
 
-    const updated: AnyLayer = {
-      ...layer,
-      position: { x, y },
-    };
-
-    const newDoc: DocumentState = {
-      ...doc,
-      layers: {
-        ...doc.layers,
-        [id]: updated,
-      },
-    };
-
-    set({ document: newDoc });
+      const updated: AnyLayer = { ...layer, position: { x, y } };
+      const newDoc: DocumentState = {
+        ...state.document,
+        layers: { ...state.document.layers, [id]: updated },
+      };
+      return { document: newDoc };
+    });
   },
 
   setEditingMaskLayer: (layerId) => set({ editingMaskLayerId: layerId }),
@@ -147,46 +140,42 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setOffset: (x, y) => set({ offset: { x, y } }),
 
   addLayer: (layer) => {
-    const doc = get().document;
-    if (!doc) return;
-
-    const newDoc = {
-      ...doc,
-      layers: { ...doc.layers, [layer.id]: layer },
-      layerOrder: [layer.id, ...doc.layerOrder],
-    };
-
-    set({ document: newDoc });
+    set(state => {
+      if (!state.document) return state;
+      const newDoc = {
+        ...state.document,
+        layers: { ...state.document.layers, [layer.id]: layer },
+        layerOrder: [layer.id, ...state.document.layerOrder],
+      };
+      return { document: newDoc };
+    });
   },
 
   addNewLayer: (layer) => {
-    const doc = get().document;
-    if (!doc) return;
-  
-    const newDoc: DocumentState = {
-      ...doc,
-      layers: { ...doc.layers, [layer.id]: layer },
-      layerOrder: [layer.id, ...doc.layerOrder],
-    };
-  
-    set({ document: newDoc, activeLayerId: layer.id });
+    set(state => {
+      if (!state.document) return state;
+      const newDoc: DocumentState = {
+        ...state.document,
+        layers: { ...state.document.layers, [layer.id]: layer },
+        layerOrder: [layer.id, ...state.document.layerOrder],
+      };
+      return { document: newDoc, activeLayerId: layer.id };
+    });
   },
 
   setActiveLayer: (id) => set({ activeLayerId: id, editingMaskLayerId: null }),
 
   toggleLayerVisibility: (id) => {
-    const doc = get().document;
-    if (!doc) return;
-
-    const layer = doc.layers[id];
-    const updated = { ...layer, visible: !layer.visible };
-
-    const newDoc = {
-      ...doc,
-      layers: { ...doc.layers, [id]: updated },
-    };
-
-    set({ document: newDoc });
+    set(state => {
+      if (!state.document) return state;
+      const layer = state.document.layers[id];
+      const updated = { ...layer, visible: !layer.visible };
+      const newDoc = {
+        ...state.document,
+        layers: { ...state.document.layers, [id]: updated },
+      };
+      return { document: newDoc };
+    });
   },
 
   pushHistory: (label) => {
@@ -211,24 +200,24 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   undo: () => {
-    const state = get();
-    if (state.historyIndex <= 0) return;
-
-    const newIndex = state.historyIndex - 1;
-    set({
-      historyIndex: newIndex,
-      document: structuredClone(state.history[newIndex].document),
+    set(state => {
+      if (state.historyIndex <= 0) return state;
+      const newIndex = state.historyIndex - 1;
+      return {
+        historyIndex: newIndex,
+        document: structuredClone(state.history[newIndex].document),
+      };
     });
   },
 
   redo: () => {
-    const state = get();
-    if (state.historyIndex >= state.history.length - 1) return;
-
-    const newIndex = state.historyIndex + 1;
-    set({
-      historyIndex: newIndex,
-      document: structuredClone(state.history[newIndex].document),
+    set(state => {
+      if (state.historyIndex >= state.history.length - 1) return state;
+      const newIndex = state.historyIndex + 1;
+      return {
+        historyIndex: newIndex,
+        document: structuredClone(state.history[newIndex].document),
+      };
     });
   },
   

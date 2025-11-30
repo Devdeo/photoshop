@@ -7,6 +7,7 @@ import { TextPanel } from "./TextPanel";
 import { useEditorStore } from "@/state/useEditorStore";
 import AdjustmentsPanel from "./AdjustmentsPanel";
 import FiltersPanel from "./FiltersPanel";
+import LiquifyPanel from "./LiquifyPanel";
 
 export function RightPanels() {
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -16,10 +17,11 @@ export function RightPanels() {
   const activeLayer =
     document && activeLayerId ? document.layers[activeLayerId] : null;
 
-  const showBrushPanel = activeTool === "brush" || activeTool === "eraser";
+  const showBrushPanel = activeTool === "brush" || activeTool === "eraser" || activeTool === "clone" || activeTool === "heal";
   const showTextPanel = activeLayer && activeLayer.type === "text";
   const showAdjustmentsPanel = activeLayer && (activeLayer as any).type === "adjustment";
   const showFiltersPanel = activeLayer && activeLayer.type === "raster";
+  const showLiquifyPanel = activeTool === 'liquify';
 
 
   return (
@@ -33,8 +35,9 @@ export function RightPanels() {
         {showTextPanel && <TextPanel />}
         {showAdjustmentsPanel && <AdjustmentsPanel />}
         {showFiltersPanel && <FiltersPanel />}
+        {showLiquifyPanel && <LiquifyPanel />}
 
-        {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showFiltersPanel && (
+        {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showFiltersPanel && !showLiquifyPanel && (
           <div className="text-muted-foreground text-xs">
             Tool / layer settings will appear here…
           </div>

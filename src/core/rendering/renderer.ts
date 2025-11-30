@@ -9,6 +9,8 @@ import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
 import { applyMaskToBitmap } from "@/core/mask/maskEngine";
 import { clearDirty, getDirtyRegion, markDirty } from "./dirtyTracker";
 import { clearLayerCache, getLayerCache, setLayerCache } from "./cacheStore";
+import { getDisplacement } from "../liquify/liquifyState";
+import { applyLiquifyToBitmap } from "../liquify/liquifyEngine";
 
 function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -70,7 +72,7 @@ export function renderDocument(
   time: number
 ) {
   const dirty = getDirtyRegion();
-  if (!dirty) {
+  if (!dirty && !getDisplacement()) {
     if (selectionPath) {
         // Redraw for marching ants animation
         markDirty(0, 0, doc.meta.width, doc.meta.height);
@@ -79,7 +81,7 @@ export function renderDocument(
     return;
   };
 
-  const { x1, y1, x2, y2 } = dirty;
+  const { x1, y1, x2, y2 } = dirty || { x1: 0, y1: 0, x2: doc.meta.width, y2: doc.meta.height };
   const w = x2 - x1;
   const h = y2 - y1;
 
@@ -121,8 +123,16 @@ export function renderDocument(
       cached = singleLayerCanvas;
       setLayerCache(layer.id, cached);
     }
-
-    ctx.drawImage(cached, x1, y1, w, h, x1, y1, w, h);
+    
+    const disp = getDisplacement();
+    if (disp && layer.id === useEditorStore.getState().activeLayerId) {
+      const liveCtx = cached.getContext('2d')!;
+      let bmp = liveCtx.getImageData(0, 0, cached.width, cached.height);
+      const liquified = applyLiquifyToBitmap(bmp, disp);
+      ctx.putImageData(liquified, 0, 0);
+    } else {
+      ctx.drawImage(cached, x1, y1, w, h, x1, y1, w, h);
+    }
   }
 
   clearDirty();

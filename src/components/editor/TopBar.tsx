@@ -14,6 +14,9 @@ import { exportDocumentAsPNG } from "@/core/file/imageExporter";
 import { saveAutosave, clearAutosave } from "@/core/storage/localAutosave";
 import { getCropBox, clearCrop } from "@/core/crop/cropState";
 import { applyCropToDocument } from "@/core/crop/cropLogic";
+import { getDisplacement, clearLiquify } from "@/core/liquify/liquifyState";
+import { applyLiquifyToBitmap } from "@/core/liquify/liquifyEngine";
+import { getBitmap, setBitmap } from "@/core/rendering/bitmapStore";
 
 export function TopBar() {
   const undo = useEditorStore((s) => s.undo);
@@ -109,6 +112,44 @@ export function TopBar() {
             <button
               onClick={() => {
                 clearCrop();
+                setActiveTool("move");
+              }}
+              className="px-3 py-1 bg-neutral-700 rounded"
+            >
+              Cancel
+            </button>
+          </>
+        )}
+        
+        {activeTool === "liquify" && (
+          <>
+            <button
+              onClick={() => {
+                const disp = getDisplacement();
+                if (!disp || !document || !activeLayerId) return;
+        
+                const layer = document.layers[activeLayerId];
+                if (layer.type !== 'raster') return;
+                
+                const bmp = getBitmap(layer.bitmapId);
+                if (!bmp) return;
+        
+                const out = applyLiquifyToBitmap(bmp, disp);
+                setBitmap(layer.bitmapId, out);
+        
+                clearLiquify();
+                pushHistory("Liquify Apply");
+                setDocument({ ...document });
+                setActiveTool("move");
+              }}
+              className="px-3 py-1 bg-green-500 rounded text-black"
+            >
+              Apply
+            </button>
+        
+            <button
+              onClick={() => {
+                clearLiquify();
                 setActiveTool("move");
               }}
               className="px-3 py-1 bg-neutral-700 rounded"
