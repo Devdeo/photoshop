@@ -1,3 +1,4 @@
+
 // src/components/editor/TopBar/TopBar.tsx
 "use client";
 
@@ -29,6 +30,7 @@ import {
 import { FileDown, FileUp, FolderOpen, PlusSquare } from "lucide-react";
 import { saveProject } from "@/core/file/projectSerializer";
 import { openProject } from "@/core/file/projectOpener";
+import { RightPanels } from "../RightPanels";
 
 
 export function TopBar() {
@@ -105,7 +107,7 @@ export function TopBar() {
   return (
     <div className="h-10 border-b border-neutral-800 bg-neutral-950 flex items-center justify-between px-3 gap-3">
       {/* Left */}
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-sm flex-shrink-0">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="font-semibold text-neutral-300">Pixflow</Button>
@@ -137,13 +139,13 @@ export function TopBar() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <span className="text-xs text-neutral-500">
+        <span className="text-xs text-neutral-500 truncate hidden sm:block">
           {document ? document.meta.name : "Loading..."}
         </span>
       </div>
 
       {/* Center */}
-      <div className="flex items-center gap-2 text-xs">
+      <div className="flex items-center gap-2 text-xs overflow-x-auto no-scrollbar">
         <Button onClick={undo} variant="secondary" size="sm">
           Undo
         </Button>
@@ -281,16 +283,19 @@ export function TopBar() {
       </div>
 
       {/* Right */}
-      <div className="flex items-center gap-2 text-xs">
-        <span className="text-neutral-500">Zoom:</span>
-        <span className="font-medium text-neutral-300">{(zoom * 100).toFixed(0)}%</span>
-        <Button
-          onClick={() => setZoom(1)}
-          variant="secondary"
-          size="sm"
-        >
-          Reset
-        </Button>
+      <div className="flex items-center gap-2 text-xs flex-shrink-0">
+        <div className="hidden sm:flex items-center gap-2">
+            <span className="text-neutral-500">Zoom:</span>
+            <span className="font-medium text-neutral-300">{(zoom * 100).toFixed(0)}%</span>
+            <Button
+            onClick={() => setZoom(1)}
+            variant="secondary"
+            size="sm"
+            >
+            Reset
+            </Button>
+        </div>
+        <RightPanels />
       </div>
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />
     </div>

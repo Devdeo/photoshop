@@ -23,17 +23,20 @@ const tools: { id: ToolId; label: string; icon: React.ReactNode }[] = [
   { id: "shape", label: "Shape", icon: <div className="w-5 h-5 bg-current rounded-sm" /> },
   { id: "crop", label: "Crop", icon: <Crop size={20} /> },
   { id: "straighten", label: "Straighten", icon: <RotateCcw size={20} /> },
-  // AI Brushes grouped together
   { id: "aiRemoveBrush", label: "Magic Remove", icon: <Wand2 size={20} /> },
   { id: "aiFillBrush", label: "Smart Fill", icon: <Sparkles size={20} /> },
 ];
 
-export function LeftToolbar() {
+export function LeftToolbar({ mobile = false }: { mobile?: boolean }) {
   const activeTool = useEditorStore((s) => s.activeTool);
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
 
+  const containerClasses = mobile
+    ? "flex-row items-center overflow-x-auto px-2"
+    : "flex-col items-center py-2 md:gap-1 overflow-y-auto";
+
   return (
-    <div className="flex-1 flex md:flex-col items-center py-2 md:gap-1 overflow-x-auto md:overflow-y-auto">
+    <div className={`flex flex-1 h-full ${containerClasses}`}>
       {tools.map((tool) => {
         const isActive = activeTool === tool.id;
         return (
@@ -42,7 +45,7 @@ export function LeftToolbar() {
             variant={isActive ? 'primary' : 'ghost'}
             size="icon"
             onClick={() => setActiveTool(tool.id as any)}
-            className={`w-10 h-10 md:w-8 md:h-8 flex-shrink-0 ${isActive ? 'bg-indigo-500 text-black hover:bg-indigo-400' : 'text-neutral-400 hover:text-neutral-50 hover:bg-neutral-800'}`}
+            className={`w-10 h-10 flex-shrink-0 ${isActive ? 'bg-indigo-500 text-black hover:bg-indigo-400' : 'text-neutral-400 hover:text-neutral-50 hover:bg-neutral-800'}`}
             title={tool.label}
           >
             {tool.icon}
@@ -52,5 +55,3 @@ export function LeftToolbar() {
     </div>
   );
 }
-
-    

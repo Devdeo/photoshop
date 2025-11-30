@@ -1,3 +1,4 @@
+
 // src/components/editor/RightPanels/RightPanels.tsx
 "use client";
 
@@ -13,8 +14,17 @@ import VectorPanel from "../VectorPanel";
 import LayerStylePanel from "../LayerStylePanel";
 import ShapePanel from "../ShapePanel";
 import AIBrushPanel from '../AIBrushPanel';
+import { Button } from "@/components/ui/button";
+import { PanelRight } from "lucide-react";
+import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 
-export function RightPanels() {
+
+function PanelsContent() {
   const activeTool = useEditorStore((s) => s.activeTool);
   const document = useEditorStore((s) => s.document);
   const activeLayerId = useEditorStore((s) => s.activeLayerId);
@@ -31,9 +41,8 @@ export function RightPanels() {
   const showSmudgePanel = activeTool === 'smudge';
   const showVectorPanel = activeLayer?.type === "vector";
 
-
   return (
-    <div className="h-full flex flex-col">
+    <>
       <div className="flex-1 min-h-0">
         <LayersPanel />
       </div>
@@ -60,6 +69,34 @@ export function RightPanels() {
           </div>
         )}
       </div>
-    </div>
+    </>
+  );
+}
+
+
+export function RightPanels() {
+  return (
+    <>
+      {/* Desktop */}
+      <div className="hidden md:flex h-full flex-col">
+        <PanelsContent />
+      </div>
+      
+      {/* Mobile */}
+      <div className="md:hidden">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon">
+                <PanelRight />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-[300px] p-0 border-l border-neutral-800 bg-neutral-950">
+             <div className="flex h-full flex-col pt-10">
+                <PanelsContent />
+             </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </>
   );
 }

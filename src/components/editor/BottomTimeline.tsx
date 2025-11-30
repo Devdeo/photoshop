@@ -1,8 +1,10 @@
+
 // src/components/editor/BottomTimeline.tsx
 "use client";
 
 import { useHistoryStore } from "@/state/useHistoryStore";
 import type { HistoryEntry } from "@/state/useHistoryStore";
+import { useEditorStore } from "@/state/useEditorStore";
 
 export function HistoryTimeline() {
   const history = useHistoryStore((s) => s.history);
@@ -14,12 +16,12 @@ export function HistoryTimeline() {
   }
 
   return (
-    <div className="flex gap-2 overflow-x-auto p-2">
+    <div className="flex gap-2 overflow-x-auto p-2 h-full">
       {history.map((entry, i) => (
         <div
           key={entry.id}
           onClick={() => handleHistoryClick(entry, i)}
-          className={`flex flex-col items-center justify-center cursor-pointer p-1 rounded-md ${
+          className={`flex flex-col items-center justify-center cursor-pointer p-1 rounded-md h-full ${
             i === historyIndex ? "bg-indigo-500/20" : "hover:bg-neutral-800"
           }`}
         >
@@ -38,9 +40,25 @@ export function HistoryTimeline() {
 }
 
 export function BottomTimeline() {
+    const zoom = useEditorStore(s => s.zoom);
+    const setZoom = useEditorStore(s => s.setZoom);
+
   return (
-    <div className="h-full bg-neutral-950 border-t border-neutral-800">
-        <HistoryTimeline />
+    <div className="h-full bg-neutral-950 border-t border-neutral-800 flex items-center">
+        <div className="flex-1 h-full">
+            <HistoryTimeline />
+        </div>
+        <div className="flex items-center gap-2 text-xs px-4">
+            <span className="text-neutral-500">Zoom:</span>
+            <span className="font-medium text-neutral-300">{(zoom * 100).toFixed(0)}%</span>
+            <Button
+                onClick={() => setZoom(1)}
+                variant="secondary"
+                size="sm"
+            >
+                Reset
+            </Button>
+        </div>
     </div>
   );
 }
