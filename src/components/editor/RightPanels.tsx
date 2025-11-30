@@ -6,6 +6,7 @@ import { BrushPanel } from "./BrushPanel";
 import { TextPanel } from "./TextPanel";
 import { useEditorStore } from "@/state/useEditorStore";
 import AdjustmentsPanel from "./AdjustmentsPanel";
+import FiltersPanel from "./FiltersPanel";
 
 export function RightPanels() {
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -18,6 +19,7 @@ export function RightPanels() {
   const showBrushPanel = activeTool === "brush" || activeTool === "eraser";
   const showTextPanel = activeLayer && activeLayer.type === "text";
   const showAdjustmentsPanel = activeLayer && (activeLayer as any).type === "adjustment";
+  const showFiltersPanel = activeLayer && activeLayer.type === "raster";
 
 
   return (
@@ -26,14 +28,13 @@ export function RightPanels() {
         <LayersPanel />
       </div>
       
-      <div className="border-t border-border pt-3">
-        {showBrushPanel ? (
-          <BrushPanel />
-        ) : showTextPanel ? (
-          <TextPanel />
-        ) : showAdjustmentsPanel ? (
-          <AdjustmentsPanel />
-        ) : (
+      <div className="border-t border-border pt-3 space-y-4">
+        {showBrushPanel && <BrushPanel />}
+        {showTextPanel && <TextPanel />}
+        {showAdjustmentsPanel && <AdjustmentsPanel />}
+        {showFiltersPanel && <FiltersPanel />}
+
+        {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showFiltersPanel && (
           <div className="text-muted-foreground text-xs">
             Tool / layer settings will appear here…
           </div>
