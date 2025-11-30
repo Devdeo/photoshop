@@ -1,7 +1,15 @@
-export function RightPanels() {
+"use client";
+
+import LayersPanel from "./LayersPanel";
+
+export default function RightPanels() {
   return (
-    <aside className="w-64 bg-card border-l flex justify-center items-center">
-      <p className="text-sm">Right Panels</p>
-    </aside>
+    <div className="h-full flex flex-col p-3">
+      <LayersPanel />
+
+      <div className="mt-4 border-t border-neutral-800 pt-3 text-xs text-neutral-400">
+        Properties panel coming soon…
+      </div>
+    </div>
   );
 }

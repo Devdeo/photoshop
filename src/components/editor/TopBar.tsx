@@ -1,68 +1,57 @@
 "use client";
 
-import { Button } from "../ui/button";
-import { Share2, Save, Undo, Redo, ZoomIn, ZoomOut } from "lucide-react";
 import { useEditorStore } from "@/state/useEditorStore";
 
-export function TopBar() {
-  const { zoom, setZoom, undo, redo, history, historyIndex } = useEditorStore(
-    (s) => ({
-      zoom: s.zoom,
-      setZoom: s.setZoom,
-      undo: s.undo,
-      redo: s.redo,
-      history: s.history,
-      historyIndex: s.historyIndex,
-    })
-  );
+interface TopBarProps {
+  projectId: string;
+}
 
-  const canUndo = historyIndex > 0;
-  const canRedo = historyIndex < history.length - 1;
+export default function TopBar({ projectId }: TopBarProps) {
+  const undo = useEditorStore((s) => s.undo);
+  const redo = useEditorStore((s) => s.redo);
+
+  const zoom = useEditorStore((s) => s.zoom);
+  const setZoom = useEditorStore((s) => s.setZoom);
 
   return (
-    <header className="h-14 bg-card border-b flex items-center px-4 justify-between">
-      <div className="flex items-center gap-4">
-        <h1 className="text-lg font-semibold">Untitled Project</h1>
+    <div className="h-14 border-b border-neutral-800 flex items-center justify-between px-4 bg-neutral-950">
+      {/* Left */}
+      <div className="flex items-center gap-3 text-sm">
+        <span className="font-semibold">Pixflow Editor</span>
+        <span className="text-xs text-neutral-400">Project: {projectId}</span>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => setZoom(zoom - 0.1)}>
-          <ZoomOut />
-        </Button>
-        <span className="text-sm font-mono w-16 text-center">
-          {Math.round(zoom * 100)}%
-        </span>
-        <Button variant="ghost" size="icon" onClick={() => setZoom(zoom + 0.1)}>
-          <ZoomIn />
-        </Button>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
+      {/* Center */}
+      <div className="flex items-center gap-3 text-xs text-neutral-300">
+        <button
           onClick={undo}
-          disabled={!canUndo}
+          className="px-2 py-1 bg-neutral-800 rounded hover:bg-neutral-700"
         >
-          <Undo />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
+          Undo
+        </button>
+
+        <button
           onClick={redo}
-          disabled={!canRedo}
+          className="px-2 py-1 bg-neutral-800 rounded hover:bg-neutral-700"
         >
-          <Redo />
-        </Button>
-        <Button variant="outline" size="sm">
-          <Share2 className="mr-2" />
-          Share
-        </Button>
-        <Button size="sm">
-          <Save className="mr-2" />
-          Save
-        </Button>
+          Redo
+        </button>
       </div>
-    </header>
+
+      {/* Right */}
+      <div className="flex items-center gap-2 text-xs">
+        <span className="text-neutral-400">Zoom:</span>
+        <span className="text-neutral-200 font-medium">
+          {(zoom * 100).toFixed(0)}%
+        </span>
+
+        <button
+          onClick={() => setZoom(1)}
+          className="px-2 py-1 bg-neutral-800 rounded hover:bg-neutral-700 text-xs"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
   );
 }

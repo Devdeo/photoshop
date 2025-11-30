@@ -36,6 +36,10 @@ interface EditorState {
   setZoom: (zoom: number) => void;
   setOffset: (x: number, y: number) => void;
 
+  addLayer: (layer: AnyLayer) => void;
+  setActiveLayer: (id: string | null) => void;
+  toggleLayerVisibility: (id: string) => void;
+
   pushHistory: (label: string) => void;
   undo: () => void;
   redo: () => void;
@@ -80,6 +84,38 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   setOffset(x, y) {
     set({ offset: { x, y } });
+  },
+
+  addLayer(layer) {
+    const doc = get().document;
+    if (!doc) return;
+
+    const newDoc = {
+      ...doc,
+      layers: { ...doc.layers, [layer.id]: layer },
+      layerOrder: [layer.id, ...doc.layerOrder],
+    };
+
+    set({ document: newDoc });
+  },
+
+  setActiveLayer(id) {
+    set({ activeLayerId: id });
+  },
+
+  toggleLayerVisibility(id) {
+    const doc = get().document;
+    if (!doc) return;
+
+    const layer = doc.layers[id];
+    const updated = { ...layer, visible: !layer.visible };
+
+    const newDoc = {
+      ...doc,
+      layers: { ...doc.layers, [id]: updated },
+    };
+
+    set({ document: newDoc });
   },
 
   pushHistory(label) {
