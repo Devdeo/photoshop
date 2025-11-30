@@ -12,6 +12,9 @@ import { Logo } from "../icons/logo";
 import useAutosave from "@/hooks/useAutosave";
 import { HistoryTimeline } from "./BottomTimeline";
 import ExportDialog from "./ExportDialog";
+import Rulers from "./Rulers";
+import GuideOverlay from "./GuideOverlay";
+import { useGuideStore } from "@/state/useGuideStore";
 
 interface EditorShellProps {
   projectId: string;
@@ -21,14 +24,21 @@ export function EditorShell({ projectId }: EditorShellProps) {
   useAutosave();
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { addHorizontal, addVertical } = useGuideStore();
 
   useKeyboardShortcuts(() => {
     setPaletteOpen((v) => !v);
   });
 
   return (
-    <div className="flex h-screen w-screen bg-muted overflow-hidden">
-      <div className="flex flex-col w-14 border-r border-border bg-card">
+    <div className="flex h-screen w-screen bg-muted overflow-hidden relative">
+      <Rulers onCreateGuide={(dir, pos) => {
+        if (dir === "horizontal") addHorizontal(pos);
+        if (dir === "vertical") addVertical(pos);
+      }} />
+      <GuideOverlay />
+      
+      <div className="flex flex-col w-14 border-r border-border bg-card z-10">
         <div className="h-14 flex items-center justify-center border-b border-border">
           <Logo />
         </div>
@@ -45,7 +55,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
         </div>
       </main>
 
-      <div className="w-80 border-l border-border bg-card">
+      <div className="w-80 border-l border-border bg-card z-10">
         <RightPanels />
       </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

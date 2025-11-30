@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import { useEditorStore } from "@/state/useEditorStore";
 import { clearSelection } from "@/core/selection/selectionState";
+import { useGuideStore } from "@/state/useGuideStore";
 
 type TogglePaletteFn = () => void;
 
@@ -34,6 +35,11 @@ export default function useKeyboardShortcuts(togglePalette: TogglePaletteFn) {
       const key = e.key.toLowerCase();
       const isCmd = e.metaKey || e.ctrlKey;
 
+      if (isCmd && key === "r") {
+        e.preventDefault();
+        useGuideStore.getState().toggleRulers();
+      }
+      
       // Command Palette: Ctrl/Cmd + K
       if (isCmd && key === "k") {
         e.preventDefault();
@@ -111,6 +117,12 @@ export default function useKeyboardShortcuts(togglePalette: TogglePaletteFn) {
           break;
         case "c":
           setActiveTool("crop");
+          break;
+        case "p":
+          setActiveTool("pen");
+          break;
+        case "a":
+          setActiveTool("pathSelect");
           break;
         default:
           break;
