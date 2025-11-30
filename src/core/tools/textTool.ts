@@ -30,6 +30,7 @@ export function createTextTool(): Tool {
       align: "left",
       lineHeight: 1.3,
       letterSpacing: 0,
+      styles: {},
     };
 
     const newDoc = {

@@ -10,6 +10,8 @@ import FiltersPanel from "./FiltersPanel";
 import LiquifyPanel from "./LiquifyPanel";
 import SmudgePanel from "./SmudgePanel";
 import VectorPanel from "./VectorPanel";
+import LayerStylePanel from "./LayerStylePanel";
+
 
 export function RightPanels() {
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -38,12 +40,17 @@ export function RightPanels() {
         {showBrushPanel && <BrushPanel />}
         {showTextPanel && <TextPanel />}
         {showAdjustmentsPanel && <AdjustmentsPanel />}
-        {showFiltersPanel && !showSmudgePanel && !showLiquifyPanel && <FiltersPanel />}
         {showLiquifyPanel && <LiquifyPanel />}
         {showSmudgePanel && <SmudgePanel />}
         {showVectorPanel && <VectorPanel />}
 
-        {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showFiltersPanel && !showLiquifyPanel && !showSmudgePanel && !showVectorPanel && (
+        {activeLayer && (
+            <LayerStylePanel />
+        )}
+        
+        {showFiltersPanel && !showSmudgePanel && !showLiquifyPanel && <FiltersPanel />}
+
+        {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showFiltersPanel && !showLiquifyPanel && !showSmudgePanel && !showVectorPanel && !activeLayer && (
           <div className="text-muted-foreground text-xs">
             Tool / layer settings will appear here…
           </div>

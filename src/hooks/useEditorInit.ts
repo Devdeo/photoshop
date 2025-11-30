@@ -34,6 +34,7 @@ export default function useEditorInit(projectId: string) {
       position: { x: 0, y: 0 },
       size: { width, height },
       rotation: 0,
+      styles: {},
     };
 
     const doc: DocumentState = {

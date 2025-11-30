@@ -157,6 +157,7 @@ export function LayersPanel() {
             type: "raster", visible: true, opacity: 1, blendMode: "normal",
             bitmapId: "placeholder", position: { x: 0, y: 0 },
             size: { width: document.meta.width, height: document.meta.height }, rotation: 0,
+            styles: {},
         };
     } else if (type === 'adjustment') {
         newLayer = {
@@ -171,6 +172,7 @@ export function LayersPanel() {
             visible: true, opacity: 1, blendMode: "normal",
             position: { x: 0, y: 0 }, size: { width: 0, height: 0 }, rotation: 0,
             childrenIds: [], collapsed: false,
+            styles: {},
         } as GroupLayer;
     }
 

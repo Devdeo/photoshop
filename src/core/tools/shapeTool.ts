@@ -42,6 +42,7 @@ export function createShapeTool(): Tool {
         fill: "#000000",
         strokeWidth: 2,
         paths: [],
+        styles: {},
       };
 
       const newDoc = {

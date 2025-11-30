@@ -17,6 +17,56 @@ export interface LayerMask {
   bitmapId: string; // grayscale bitmap
 }
 
+export interface LayerStyles {
+  dropShadow?: {
+    enabled: boolean;
+    color: string;
+    opacity: number;
+    angle: number;
+    distance: number;
+    blur: number;
+    spread: number;
+  };
+
+  stroke?: {
+    enabled: boolean;
+    color: string;
+    size: number;
+    position: "inside" | "center" | "outside";
+  };
+
+  outerGlow?: {
+    enabled: boolean;
+    color: string;
+    opacity: number;
+    size: number;
+  };
+
+  innerGlow?: {
+    enabled: boolean;
+    color: string;
+    opacity: number;
+    size: number;
+  };
+
+  innerShadow?: {
+    enabled: boolean;
+    color: string;
+    opacity: number;
+    angle: number;
+    distance: number;
+    blur: number;
+  };
+
+  gradientOverlay?: {
+    enabled: boolean;
+    angle: number;
+    colors: { offset: number; color: string }[];
+    opacity: number;
+  };
+}
+
+
 export interface BaseLayer {
   id:string;
   name: string;
@@ -34,6 +84,7 @@ export interface BaseLayer {
   };
   rotation: number; // degrees
   maskId?: string;
+  styles?: LayerStyles;
 }
 
 export interface RasterLayer extends BaseLayer {
