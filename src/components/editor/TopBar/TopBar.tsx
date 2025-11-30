@@ -18,8 +18,17 @@ import { getDisplacement, clearLiquify } from "@/core/liquify/liquifyState";
 import { applyLiquifyToBitmap } from "@/core/liquify/liquifyEngine";
 import { getBitmap, setBitmap } from "@/core/rendering/bitmapStore";
 import ExportDialog from "../ExportDialog";
-import { renderDocument } from "@/core/rendering/renderer";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { FileDown, FileUp, FolderOpen, PlusSquare } from "lucide-react";
+import { saveProject } from "@/core/file/projectSerializer";
+import { openProject } from "@/core/file/projectOpener";
 
 
 export function TopBar() {
@@ -69,11 +78,65 @@ export function TopBar() {
 
   const selectionExists = !!getSelectionMask() && !!selectionPath;
 
+  const handleOpenProject = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      try {
+        const newDoc = await openProject(file);
+        setDocument(newDoc);
+        pushHistory("Open Project");
+      } catch (e) {
+        console.error("Failed to open project:", e);
+        // Maybe show a toast to the user
+      }
+    }
+  };
+
+  const handleImportImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const layer = await createRasterLayerFromFile(file);
+    addNewLayer(layer);
+    pushHistory("Import image");
+  };
+
+
   return (
     <div className="h-10 border-b border-neutral-800 bg-neutral-950 flex items-center justify-between px-3 gap-3">
       {/* Left */}
-      <div className="flex items-center gap-3 text-sm">
-        <span className="font-semibold text-neutral-300">Pixflow</span>
+      <div className="flex items-center gap-2 text-sm">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="font-semibold text-neutral-300">Pixflow</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onSelect={() => document && saveProject(document)}>
+              <FileDown className="mr-2 h-4 w-4" />
+              Save Project
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
+               <label className="flex items-center cursor-pointer">
+                <FolderOpen className="mr-2 h-4 w-4" />
+                Open Project
+                <input type="file" accept=".pfxproj,application/x-pixflow-project" className="hidden" onChange={handleOpenProject} />
+              </label>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
+               <label className="flex items-center cursor-pointer">
+                <PlusSquare className="mr-2 h-4 w-4" />
+                Import Image
+                <input type="file" accept="image/*" className="hidden" onChange={handleImportImage} />
+              </label>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setExportOpen(true)}>
+              <FileUp className="mr-2 h-4 w-4" />
+              Export
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <span className="text-xs text-neutral-500">
           {document ? document.meta.name : "Loading..."}
         </span>
@@ -81,18 +144,10 @@ export function TopBar() {
 
       {/* Center */}
       <div className="flex items-center gap-2 text-xs">
-        <Button
-          onClick={undo}
-          variant="secondary"
-          size="sm"
-        >
+        <Button onClick={undo} variant="secondary" size="sm">
           Undo
         </Button>
-        <Button
-          onClick={redo}
-          variant="secondary"
-          size="sm"
-        >
+        <Button onClick={redo} variant="secondary" size="sm">
           Redo
         </Button>
 
@@ -169,35 +224,6 @@ export function TopBar() {
             </Button>
           </>
         )}
-
-        <Button variant="secondary" size="sm" asChild>
-          <label className="cursor-pointer">
-            Open
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-
-                const layer = await createRasterLayerFromFile(file);
-                addNewLayer(layer);
-                pushHistory("Open image");
-              }}
-            />
-          </label>
-        </Button>
-
-        <Button
-          onClick={() => setExportOpen(true)}
-          variant="secondary"
-          size="sm"
-        >
-          Export
-        </Button>
-        
-        <span className="w-px h-4 bg-neutral-700 mx-1" />
 
         <Button
           onClick={handleCopy}
