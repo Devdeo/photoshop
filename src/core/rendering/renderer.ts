@@ -1,40 +1,36 @@
 // src/core/rendering/renderer.ts
 
 import type { DocumentState } from "@/core/document/types";
+import { getBitmap } from "./bitmapStore";
 
 export function renderDocument(
   ctx: CanvasRenderingContext2D,
-  document: DocumentState | null
+  doc: DocumentState | null
 ) {
   const { canvas } = ctx;
 
-  // Background pattern
-  ctx.fillStyle = "#3a3a3a";
+  // Clear background
+  ctx.fillStyle = "#2b2b2b";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  if (!document) {
-    ctx.fillStyle = "#9ca3af";
-    ctx.font = "14px system-ui";
-    ctx.textAlign = "center";
-    ctx.fillText(
-      "No document loaded",
-      canvas.width / 2,
-      canvas.height / 2
-    );
-    return;
-  }
+  if (!doc) return;
 
-  // Placeholder: show document name + size
-  ctx.fillStyle = "#e5e7eb";
-  ctx.font = "16px system-ui";
-  ctx.textAlign = "center";
-  ctx.fillText(document.meta.name, canvas.width / 2, 40);
+  // For each layer top → bottom
+  [...doc.layerOrder].reverse().forEach((id) => {
+    const layer = doc.layers[id];
+    if (!layer.visible) return;
 
-  ctx.font = "12px system-ui";
-  ctx.fillStyle = "#d1d5db";
-  ctx.fillText(
-    `${document.meta.width} x ${document.meta.height}`,
-    canvas.width / 2,
-    60
-  );
+    if (layer.type === "raster") {
+      const bitmap = getBitmap(layer.bitmapId);
+      if (bitmap) {
+        ctx.putImageData(bitmap, 0, 0);
+      }
+    }
+
+    if (layer.type === "text") {
+      ctx.fillStyle = layer.color;
+      ctx.font = `${layer.fontSize}px system-ui`;
+      ctx.fillText(layer.text, 40, 40);
+    }
+  });
 }

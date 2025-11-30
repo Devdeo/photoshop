@@ -55,9 +55,12 @@ export function CanvasViewport() {
 
   function toPointerData(e: ReactPointerEvent<HTMLCanvasElement>): PointerData {
     const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left - offset.x) / zoom;
+    const y = (e.clientY - rect.top - offset.y) / zoom;
+
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      x,
+      y,
       buttons: e.buttons,
     };
   }
@@ -75,7 +78,7 @@ export function CanvasViewport() {
     tool.onPointerMove(data, toolCtx);
   }
 
-  function handlePointerUp(e: ReactPointerEvent<HTMLCanvasElement>) {
+  function handlePointerUp(e: ReactPointerEent<HTMLCanvasElement>) {
     if (!tool || !tool.onPointerUp) return;
     e.currentTarget.releasePointerCapture(e.pointerId);
     const data = toPointerData(e);
