@@ -33,7 +33,7 @@ function applyFilters(canvas: HTMLCanvasElement, layer: AnyLayer): HTMLCanvasEle
   return canvas;
 }
 
-async function renderLayerContents(ctx: CanvasRenderingContext2D, layer: AnyLayer, doc: DocumentState) {
+async function renderLayerContents(ctx: CanvasRenderingContext2D, layer: AnyLayer, doc: DocumentState, outlineOnly = false) {
   if (layer.type === 'group') return;
 
   if (layer.type === 'raster') {
@@ -92,7 +92,7 @@ async function renderLayerContents(ctx: CanvasRenderingContext2D, layer: AnyLaye
       }
     }
   } else if (layer.type === 'vector') {
-    renderVectorLayer(ctx, layer as VecLayer);
+    renderVectorLayer(ctx, layer as VecLayer, outlineOnly);
   } else if (layer.type === 'smartobject') {
     const soLayer = layer as SmartObjectLayer;
     let cachedSO = getLayerCache(soLayer.id + '-so-render');
@@ -114,19 +114,21 @@ async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise
   
   canvas.width = doc.meta.width;
   canvas.height = doc.meta.height;
+  
+  const drawFn = async (c: CanvasRenderingContext2D, outlineOnly = false) => {
+      c.globalAlpha = layer.opacity;
 
-  await applyLayerStyles(ctx, layer, async (c, outlineOnly) => {
-    c.globalAlpha = layer.opacity;
+      const cx = layer.position.x + layer.size.width / 2;
+      const cy = layer.position.y + layer.size.height / 2;
+      c.translate(cx, cy);
+      c.rotate(layer.rotation * (Math.PI / 180));
+      c.translate(-cx, -cy);
+      
+      c.translate(layer.position.x, layer.position.y);
+      await renderLayerContents(c, layer, doc, outlineOnly);
+  }
 
-    const cx = layer.position.x + layer.size.width / 2;
-    const cy = layer.position.y + layer.size.height / 2;
-    c.translate(cx, cy);
-    c.rotate(layer.rotation * (Math.PI / 180));
-    c.translate(-cx, -cy);
-    c.translate(layer.position.x, layer.position.y);
-
-    await renderLayerContents(c, layer, doc);
-  });
+  await applyLayerStyles(ctx, layer, drawFn);
 
   return canvas;
 }
@@ -139,7 +141,6 @@ async function renderDocumentToCanvas(doc: DocumentState): Promise<HTMLCanvasEle
     await renderDocument(ctx, doc, null, 0);
     return canvas;
 }
-
 
 export async function renderDocument(
   ctx: CanvasRenderingContext2D,
