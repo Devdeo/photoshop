@@ -45,5 +45,6 @@ export async function createRasterLayerFromFile(file: File): Promise<RasterLayer
     size: { width: bitmap.width, height: bitmap.height },
     rotation: 0,
     styles: {},
+    filters: {},
   };
 }

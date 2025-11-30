@@ -31,6 +31,7 @@ export function createTextTool(): Tool {
       lineHeight: 1.3,
       letterSpacing: 0,
       styles: {},
+      filters: {},
     };
 
     const newDoc = {

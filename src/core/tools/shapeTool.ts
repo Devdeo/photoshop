@@ -43,6 +43,7 @@ export function createShapeTool(): Tool {
         strokeWidth: 2,
         paths: [],
         styles: {},
+        filters: {},
       };
 
       const newDoc = {

@@ -66,6 +66,22 @@ export interface LayerStyles {
   };
 }
 
+export interface LayerFilters {
+  gaussian?: {
+    enabled: boolean;
+    radius: number; // px
+  };
+  motion?: {
+    enabled: boolean;
+    angle: number;
+    distance: number;
+  };
+  box?: {
+    enabled: boolean;
+    size: number;
+  };
+}
+
 
 export interface BaseLayer {
   id:string;
@@ -85,6 +101,7 @@ export interface BaseLayer {
   rotation: number; // degrees
   maskId?: string;
   styles?: LayerStyles;
+  filters?: LayerFilters;
 }
 
 export interface RasterLayer extends BaseLayer {

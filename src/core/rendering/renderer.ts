@@ -12,6 +12,25 @@ import { getDisplacement } from "../liquify/liquifyState";
 import { applyLiquifyToBitmap } from "../liquify/liquifyEngine";
 import { renderVectorLayer } from "../vector/renderPath";
 import { useEditorStore } from "@/state/useEditorStore";
+import { gaussianBlur } from "../filters/gaussian";
+import { motionBlur } from "../filters/motion";
+import { boxBlur } from "../filters/box";
+
+function applyFilters(canvas: HTMLCanvasElement, layer: AnyLayer): HTMLCanvasElement {
+  const filters = layer.filters;
+  if (!filters) return canvas;
+
+  if (filters.gaussian?.enabled) {
+    gaussianBlur(canvas, filters.gaussian.radius);
+  }
+  if (filters.motion?.enabled) {
+    motionBlur(canvas, filters.motion.angle, filters.motion.distance);
+  }
+  if (filters.box?.enabled) {
+    boxBlur(canvas, filters.box.size);
+  }
+  return canvas;
+}
 
 async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise<HTMLCanvasElement | null> {
   if (layer.type === 'group') return null;
@@ -171,20 +190,27 @@ export async function renderDocument(
     
     let cached = getLayerCache(layer.id);
 
-    if (!cached) {
+    if (!cached || layer.filters) {
       const singleLayerCanvas = await renderLayerToCanvas(layer, doc);
       if (singleLayerCanvas) {
+        let canvasToCache = singleLayerCanvas;
         if (adjustments.length > 0 && (layer.type === 'raster' || layer.type === 'vector' || layer.type === 'smartobject')) {
-            const adjCtx = singleLayerCanvas.getContext('2d')!;
-            let bmp = adjCtx.getImageData(0, 0, singleLayerCanvas.width, singleLayerCanvas.height);
+            const adjCtx = canvasToCache.getContext('2d')!;
+            let bmp = adjCtx.getImageData(0, 0, canvasToCache.width, canvasToCache.height);
             adjustments.forEach(adj => {
                 if (bmp) bmp = applyAdjustments(bmp, adj);
             });
             adjCtx.putImageData(bmp, 0, 0);
         }
+
+        if (layer.filters) {
+            canvasToCache = applyFilters(canvasToCache, layer);
+        }
         
-        cached = singleLayerCanvas;
-        setLayerCache(layer.id, cached);
+        cached = canvasToCache;
+        if (!layer.filters) { // Don't cache filtered layers as filters are applied dynamically
+            setLayerCache(layer.id, cached);
+        }
       }
     }
     
