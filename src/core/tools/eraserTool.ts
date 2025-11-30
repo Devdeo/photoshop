@@ -7,6 +7,7 @@ import { getBitmap, ensureBitmap, setPixel } from "@/core/rendering/bitmapStore"
 import { useEditorStore } from "@/state/useEditorStore";
 import { useBrushSettings } from "@/state/useBrushSettings";
 import { brushMask } from "@/core/rendering/brushUtils";
+import { getSelectionMask } from "@/core/selection/selectionState";
 
 export function createEraserTool(): Tool {
   let drawing = false;
@@ -15,15 +16,34 @@ export function createEraserTool(): Tool {
   function eraseDot(bitmap: ImageData, x: number, y: number) {
     const { size, hardness } = useBrushSettings.getState();
     const radius = size / 2;
+    const mask = getSelectionMask();
+    const intX = Math.floor(x);
+    const intY = Math.floor(y);
 
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
+        const mx = intX + i;
+        const my = intY + j;
+
+        if (mask) {
+          if (
+            mx < 0 ||
+            my < 0 ||
+            mx >= mask.width ||
+            my >= mask.height
+          ) {
+            continue;
+          }
+          const mi = (my * mask.width + mx) * 4;
+          if (mask.data[mi] === 0) continue;
+        }
+
         const alpha = brushMask(radius, hardness, i, j);
         if (alpha > 0) {
           // This simply sets the pixel to transparent.
           // A more advanced implementation might blend with a checkerboard pattern
           // or a background color, but transparent is correct for the data.
-          setPixel(bitmap, Math.floor(x + i), Math.floor(y + j), 0, 0, 0, 0);
+          setPixel(bitmap, mx, my, 0, 0, 0, 0);
         }
       }
     }
@@ -48,7 +68,7 @@ export function createEraserTool(): Tool {
       doc.meta.height
     );
 
-    last = { x: Math.floor(e.x), y: Math.floor(e.y) };
+    last = { x: e.x, y: e.y };
     eraseDot(bitmap, last.x, last.y);
   }
 
@@ -69,7 +89,7 @@ export function createEraserTool(): Tool {
     const smoothed = smoothPoints(last, { x: e.x, y: e.y });
     last = { x: smoothed.x, y: smoothed.y };
 
-    eraseDot(bitmap, Math.floor(last.x), Math.floor(last.y));
+    eraseDot(bitmap, last.x, last.y);
   }
 
   const onPointerUp = () => (drawing = false);

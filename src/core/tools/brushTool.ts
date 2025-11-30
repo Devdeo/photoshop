@@ -11,6 +11,7 @@ import {
 import { useEditorStore } from "@/state/useEditorStore";
 import { useBrushSettings } from "@/state/useBrushSettings";
 import { brushMask } from "@/core/rendering/brushUtils";
+import { getSelectionMask } from "@/core/selection/selectionState";
 
 export function createBrushTool(): Tool {
   let drawing = false;
@@ -23,9 +24,29 @@ export function createBrushTool(): Tool {
     const b = parseInt(color.slice(5, 7), 16);
 
     const radius = size / 2;
+    const mask = getSelectionMask();
+    const intX = Math.floor(x);
+    const intY = Math.floor(y);
 
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
+        const mx = intX + i;
+        const my = intY + j;
+
+        // If selection exists, only paint where mask > 0
+        if (mask) {
+          if (
+            mx < 0 ||
+            my < 0 ||
+            mx >= mask.width ||
+            my >= mask.height
+          ) {
+            continue;
+          }
+          const mi = (my * mask.width + mx) * 4;
+          if (mask.data[mi] === 0) continue;
+        }
+
         const alpha = brushMask(radius, hardness, i, j);
         if (alpha > 0) {
           // This is a simple alpha blend. A more correct implementation would
@@ -33,8 +54,8 @@ export function createBrushTool(): Tool {
           // For now, we just overwrite.
           setPixel(
             bitmap,
-            Math.floor(x + i),
-            Math.floor(y + j),
+            mx,
+            my,
             r,
             g,
             b,
@@ -64,7 +85,7 @@ export function createBrushTool(): Tool {
       doc.meta.height
     );
 
-    last = { x: Math.floor(e.x), y: Math.floor(e.y) };
+    last = { x: e.x, y: e.y };
     paintDot(bitmap, last.x, last.y);
   }
 
@@ -85,7 +106,7 @@ export function createBrushTool(): Tool {
     const smoothed = smoothPoints(last, { x: e.x, y: e.y });
     last = { x: smoothed.x, y: smoothed.y };
 
-    paintDot(bitmap, Math.floor(last.x), Math.floor(last.y));
+    paintDot(bitmap, last.x, last.y);
   }
 
   const onPointerUp = () => (drawing = false);

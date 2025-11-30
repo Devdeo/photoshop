@@ -1,6 +1,13 @@
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
+import { clearSelection, getSelectionMask } from "@/core/selection/selectionState";
+import {
+  copySelectionFromDocument,
+  pasteClipboardAsNewLayer,
+  hasClipboard,
+} from "@/core/selection/clipboard";
+import { useEffect, useState } from "react";
 
 export function TopBar() {
   const undo = useEditorStore((s) => s.undo);
@@ -8,6 +15,45 @@ export function TopBar() {
   const zoom = useEditorStore((s) => s.zoom);
   const setZoom = useEditorStore((s) => s.setZoom);
   const document = useEditorStore((s) => s.document);
+  const activeLayerId = useEditorStore((s) => s.activeLayerId);
+  const setDocument = useEditorStore((s) => s.setDocument);
+  const pushHistory = useEditorStore((s) => s.pushHistory);
+  const selectionPath = useEditorStore((s) => s.selectionPath);
+  
+  // Force re-render on clipboard or selection change
+  const [clipboardState, setClipboardState] = useState(hasClipboard());
+  
+  useEffect(() => {
+    const interval = setInterval(() => {
+        if(clipboardState !== hasClipboard()) {
+            setClipboardState(hasClipboard());
+        }
+    }, 200);
+    return () => clearInterval(interval);
+  }, [clipboardState]);
+
+  function handleCopy() {
+    if (!document || !activeLayerId) return;
+    const ok = copySelectionFromDocument(document, activeLayerId);
+    if (ok) {
+      setClipboardState(true);
+    }
+  }
+
+  function handlePaste() {
+    if (!document || !hasClipboard()) return;
+    pushHistory("Paste selection");
+    const newDoc = pasteClipboardAsNewLayer(document);
+    if (!newDoc) return;
+    setDocument(newDoc);
+  }
+
+  function handleDeselect() {
+    clearSelection();
+    useEditorStore.setState({ selectionPath: null });
+  }
+
+  const selectionExists = !!getSelectionMask() && !!selectionPath;
 
   return (
     <div className="h-14 border-b border-border flex items-center justify-between px-4 bg-card">
@@ -33,6 +79,45 @@ export function TopBar() {
         >
           Redo
         </button>
+
+        <span className="w-px h-4 bg-border mx-1" />
+
+        <button
+          onClick={handleCopy}
+          className={`px-2 py-1 rounded ${
+            selectionExists
+              ? "bg-secondary hover:bg-accent"
+              : "bg-muted text-muted-foreground cursor-not-allowed"
+          }`}
+          disabled={!selectionExists}
+        >
+          Copy
+        </button>
+
+        <button
+          onClick={handlePaste}
+          className={`px-2 py-1 rounded ${
+            clipboardState
+              ? "bg-secondary hover:bg-accent"
+              : "bg-muted text-muted-foreground cursor-not-allowed"
+          }`}
+          disabled={!clipboardState}
+        >
+          Paste
+        </button>
+
+        <button
+          onClick={handleDeselect}
+          className={`px-2 py-1 rounded ${
+            selectionExists
+              ? "bg-secondary hover:bg-accent"
+              : "bg-muted text-muted-foreground cursor-not-allowed"
+          }`}
+          disabled={!selectionExists}
+        >
+          Deselect
+        </button>
+
       </div>
 
       {/* Right */}

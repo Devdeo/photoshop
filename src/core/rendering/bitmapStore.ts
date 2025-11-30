@@ -16,6 +16,10 @@ export function getBitmap(id: string): ImageData | null {
   return bitmapMap[id] || null;
 }
 
+export function setBitmap(id: string, bitmap: ImageData) {
+  bitmapMap[id] = bitmap;
+}
+
 export function setPixel(
   bitmap: ImageData,
   x: number,
