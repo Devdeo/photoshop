@@ -9,9 +9,10 @@ export type ToolId =
   | "brush"
   | "eraser"
   | "text"
-  | "rectSelect"
   | "lasso"
-  | "shape";
+  | "shape"
+  | "rectSelect"
+  | "transform";
 
 interface HistoryEntry {
   id: string;
@@ -34,6 +35,7 @@ interface EditorState {
   setDocument: (doc: DocumentState) => void;
   setActiveTool: (tool: ToolId) => void;
   updateLayer: (id: string, fn: (l: AnyLayer) => AnyLayer) => void;
+  updateLayerPosition: (id: string, x: number, y: number) => void;
 
   setZoom: (zoom: number) => void;
   setOffset: (x: number, y: number) => void;
@@ -65,7 +67,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setActiveTool(tool) {
-    set({ activeTool: tool, selectionPath: null });
+    set({ activeTool: tool });
+    if (tool !== 'rectSelect' && tool !== 'lasso') {
+        set({selectionPath: null});
+    }
   },
   
   setSelectionPath(path) {
@@ -80,6 +85,28 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const newDoc: DocumentState = {
       ...doc,
       layers: { ...doc.layers, [id]: updated },
+    };
+
+    set({ document: newDoc });
+  },
+
+  updateLayerPosition(id, x, y) {
+    const doc = get().document;
+    if (!doc) return;
+    const layer = doc.layers[id];
+    if (!layer) return;
+
+    const updated: AnyLayer = {
+      ...layer,
+      position: { x, y },
+    };
+
+    const newDoc: DocumentState = {
+      ...doc,
+      layers: {
+        ...doc.layers,
+        [id]: updated,
+      },
     };
 
     set({ document: newDoc });

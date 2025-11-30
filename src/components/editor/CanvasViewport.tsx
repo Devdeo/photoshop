@@ -38,7 +38,6 @@ export function CanvasViewport() {
     const draw = (now: number) => {
       time = now / 50; // slow down animation
 
-      // Setup canvas size
       const rect = canvas.getBoundingClientRect();
       if (
         canvas.width !== rect.width * window.devicePixelRatio ||
@@ -51,19 +50,12 @@ export function CanvasViewport() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       
-      // Apply offset + zoom
       ctx.save();
       ctx.translate(offset.x, offset.y);
       ctx.scale(zoom, zoom);
 
-      renderDocument(ctx, document || null);
+      renderDocument(ctx, document || null, selectionPath, time);
       
-      // Draw selection outline (marching ants)
-      const finalSelectionPath = selectionPath;
-      if (finalSelectionPath) {
-        drawMarchingAnts(ctx, finalSelectionPath, time);
-      }
-
       ctx.restore();
 
       animationFrameRef.current = requestAnimationFrame(draw);

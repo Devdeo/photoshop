@@ -2,21 +2,34 @@
 
 import { LayersPanel } from "./LayersPanel";
 import { BrushPanel } from "./BrushPanel";
+import { TextPanel } from "./TextPanel";
 import { useEditorStore } from "@/state/useEditorStore";
 
 export function RightPanels() {
   const activeTool = useEditorStore((s) => s.activeTool);
+  const document = useEditorStore((s) => s.document);
+  const activeLayerId = useEditorStore((s) => s.activeLayerId);
+
+  const activeLayer =
+    document && activeLayerId ? document.layers[activeLayerId] : null;
+
+  const showBrushPanel = activeTool === "brush" || activeTool === "eraser";
+  const showTextPanel = activeLayer && activeLayer.type === "text";
 
   return (
     <div className="h-full flex flex-col gap-4 p-3 text-sm">
-      <LayersPanel />
-
+      <div className="flex-1 min-h-0">
+        <LayersPanel />
+      </div>
+      
       <div className="border-t border-border pt-3">
-        {activeTool === "brush" || activeTool === "eraser" ? (
+        {showBrushPanel ? (
           <BrushPanel />
+        ) : showTextPanel ? (
+          <TextPanel />
         ) : (
           <div className="text-muted-foreground text-xs">
-            Tool settings will appear here…
+            Tool / layer settings will appear here…
           </div>
         )}
       </div>

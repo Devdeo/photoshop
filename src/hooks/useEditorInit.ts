@@ -25,6 +25,7 @@ export default function useEditorInit(projectId: string) {
       opacity: 1,
       blendMode: "normal",
       bitmapId: "background-bitmap", // placeholder
+      position: { x: 0, y: 0 },
     };
 
     const doc: DocumentState = {
@@ -43,5 +44,6 @@ export default function useEditorInit(projectId: string) {
     };
 
     setDocument(doc);
+    useEditorStore.getState().setActiveLayer(baseLayer.id);
   }, [document, projectId, setDocument]);
 }

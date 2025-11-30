@@ -17,17 +17,34 @@ export interface BaseLayer {
   visible: boolean;
   opacity: number; // 0–1
   blendMode: BlendMode;
+  position: {
+    x: number;
+    y: number;
+  };
 }
 
 export interface RasterLayer extends BaseLayer {
   type: "raster";
-  // actual bitmap data will be stored later
   bitmapId: string;
+}
+
+export type ShapeType = "rect";
+
+export interface VectorShape {
+  id: string;
+  type: ShapeType;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
 }
 
 export interface VectorLayer extends BaseLayer {
   type: "vector";
-  shapes: any[]; // placeholder
+  shapes: VectorShape[];
 }
 
 export interface TextLayer extends BaseLayer {
@@ -35,6 +52,7 @@ export interface TextLayer extends BaseLayer {
   text: string;
   fontSize: number;
   color: string;
+  align: "left" | "center" | "right";
 }
 
 export interface GroupLayer extends BaseLayer {

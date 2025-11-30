@@ -94,6 +94,7 @@ export function pasteClipboardAsNewLayer(
     opacity: 1,
     blendMode: "normal",
     bitmapId,
+    position: { x: 0, y: 0 },
   };
 
   return {

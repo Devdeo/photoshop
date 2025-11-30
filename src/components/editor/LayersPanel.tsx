@@ -26,6 +26,7 @@ export function LayersPanel() {
       opacity: 1,
       blendMode: "normal",
       bitmapId: "placeholder",
+      position: { x: 0, y: 0 },
     };
     addLayer(newLayer);
     setActiveLayer(id);
@@ -46,7 +47,7 @@ export function LayersPanel() {
 
       {/* Layers list */}
       <div className="flex-1 overflow-y-auto space-y-1">
-        {layerOrder.map((id) => {
+        {[...layerOrder].reverse().map((id) => {
           const layer = layers[id];
           const isActive = activeLayerId === id;
 
