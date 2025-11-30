@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "main-canvas",
+      "description": "Main editing canvas placeholder",
+      "imageUrl": "https://images.unsplash.com/photo-1543539748-a4bf17a68a8a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhYnN0cmFjdCUyMGxhbmRzY2FwZXxlbnwwfHx8fDE3NjQ0MjkxNjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract landscape"
+    },
+    {
+      "id": "layer-1-thumb",
+      "description": "Layer 1 thumbnail",
+      "imageUrl": "https://images.unsplash.com/photo-1480497490787-505ec076689f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtb3VudGFpbnxlbnwwfHx8fDE3NjQ1MTM1MDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mountain"
+    },
+    {
+      "id": "layer-2-thumb",
+      "description": "Layer 2 thumbnail",
+      "imageUrl": "https://images.unsplash.com/photo-1615915468538-0fbd857888ca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bG9nb3xlbnwwfHx8fDE3NjQ1MjM0NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo"
+    },
+    {
+      "id": "layer-3-thumb",
+      "description": "Layer 3 thumbnail",
+      "imageUrl": "https://images.unsplash.com/photo-1691519966697-6a52328f3157?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8dGV4dCUyMHNoYXBlfGVufDB8fHx8MTc2NDUyMzQ0M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "text shape"
+    },
+    {
+      "id": "filter-thumb-1",
+      "description": "Filter preview 1",
+      "imageUrl": "https://images.unsplash.com/photo-1444084316824-dc26d6657664?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2l0eXxlbnwwfHx8fDE3NjQ1MjM0NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city"
+    },
+    {
+      "id": "filter-thumb-2",
+      "description": "Filter preview 2",
+      "imageUrl": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxuYXR1cmV8ZW58MHx8fHwxNzY0NDY4NzUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nature"
+    },
+    {
+      "id": "filter-thumb-3",
+      "description": "Filter preview 3",
+      "imageUrl": "https://images.unsplash.com/photo-1505142468610-359e7d316be0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxiZWFjaHxlbnwwfHx8fDE3NjQ1MjM0NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach"
+    },
+    {
+      "id": "filter-thumb-4",
+      "description": "Filter preview 4",
+      "imageUrl": "https://images.unsplash.com/photo-1542202229-7d93c33f5d07?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmb3Jlc3R8ZW58MHx8fHwxNzY0NTIzNDQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "forest"
+    },
+    {
+      "id": "filter-thumb-5",
+      "description": "Filter preview 5",
+      "imageUrl": "https://images.unsplash.com/photo-1555169062-013468b47731?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhbmltYWx8ZW58MHx8fHwxNzY0NTIzNDQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "animal"
+    },
+    {
+      "id": "filter-thumb-6",
+      "description": "Filter preview 6",
+      "imageUrl": "https://images.unsplash.com/photo-1570158268183-d296b2892211?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cG9ydHJhaXR8ZW58MHx8fHwxNzY0NDc0OTE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "portrait"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb258ZW58MHx8fHwxNzY0NDYwMjQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person"
+    }
+  ]
 }
