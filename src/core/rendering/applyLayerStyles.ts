@@ -1,6 +1,8 @@
+
 import type { AnyLayer } from "@/core/document/types";
 
 function hexWithAlpha(hex: string, alpha: number) {
+    if (!hex || typeof hex !== 'string') return `rgba(0,0,0,0)`;
     if (hex.length === 7) {
       const r = parseInt(hex.slice(1, 3), 16);
       const g = parseInt(hex.slice(3, 5), 16);
