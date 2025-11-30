@@ -1,11 +1,11 @@
-import { serializeProject } from "@/core/file/projectSerializer";
+import { serializeDocument } from "@/core/file/projectSerializer";
 import { renderDocument } from "@/core/rendering/renderer";
 import type { DocumentState } from "@/core/document/types";
 
 const KEY = "pixflow-autosave";
 
 export function saveAutosave(doc: DocumentState) {
-  const serialized = serializeProject(doc);
+  const serialized = serializeDocument(doc);
 
   const canvas = document.createElement("canvas");
   canvas.width = 160;

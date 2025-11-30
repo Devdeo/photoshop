@@ -10,7 +10,7 @@ function serializeLayer(layer: AnyLayer): any {
   return structuredClone(layer);
 }
 
-function serializeDocument(doc: DocumentState) {
+export function serializeDocument(doc: DocumentState) {
     const serializedLayers: Record<string, any> = {};
     const bitmapsToEmbed: Record<string, string> = {};
 
