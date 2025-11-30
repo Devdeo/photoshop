@@ -1,7 +1,7 @@
 // src/hooks/useEditorInit.ts
 "use client";
 
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { useEditorStore } from "@/state/useEditorStore";
 import type {
   DocumentState,
@@ -13,7 +13,7 @@ export default function useEditorInit(projectId: string) {
   const document = useEditorStore((s) => s.document);
   const setDocument = useEditorStore((s) => s.setDocument);
 
-  useEffect(() => {
+  const initDocument = useCallback(() => {
     if (document) return;
 
     const now = Date.now();
@@ -54,4 +54,6 @@ export default function useEditorInit(projectId: string) {
     setDocument(doc);
     useEditorStore.getState().setActiveLayer(baseLayer.id);
   }, [document, projectId, setDocument]);
+
+  return initDocument;
 }
