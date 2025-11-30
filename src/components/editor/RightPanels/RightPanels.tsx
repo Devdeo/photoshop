@@ -47,7 +47,7 @@ function PanelsContent() {
         <LayersPanel />
       </div>
       
-      <div className="border-t border-neutral-800 p-3 space-y-4 overflow-y-auto h-1/2">
+      <div className="border-t border-[#eaeaea] p-3 space-y-4 overflow-y-auto h-1/2">
         {showBrushPanel && <BrushPanel />}
         {showAIBrushPanel && <AIBrushPanel />}
         {showTextPanel && <TextPanel />}
@@ -90,7 +90,7 @@ export function RightPanels() {
                 <PanelRight />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-[300px] p-0 border-l border-neutral-800 bg-neutral-950">
+          <SheetContent side="right" className="w-[300px] p-0 border-l border-[#dcdcdc] bg-white">
              <div className="flex h-full flex-col pt-10">
                 <PanelsContent />
              </div>

@@ -5,6 +5,38 @@
 
 @layer base {
   :root {
+    --background: 240 6% 96%; /* #f5f5f5 - near bgPanel */
+    --foreground: 7.1 78.6% 7.8%; /* #111111 */
+
+    --card: 0 0% 100%; /* #ffffff */
+    --card-foreground: 7.1 78.6% 7.8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 7.1 78.6% 7.8%;
+    
+    --primary: 221.2 83.2% 53.3%; /* #2563eb */
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 0 0% 96.1%; /* #f5f5f5 */
+    --secondary-foreground: 7.1 78.6% 7.8%;
+
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%; /* #737373 - near textSecondary */
+
+    --accent: 0 0% 93.7%; /* #efefef - for hover */
+    --accent-foreground: 7.1 78.6% 7.8%;
+
+    --destructive: 0 84.2% 60.2%; /* #ef4444 - near danger */
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 86.3%; /* #dcdcdc */
+    --input: 0 0% 86.3%;
+    --ring: 221.2 83.2% 53.3%;
+    
+    --radius: 0.5rem;
+  }
+ 
+  .dark {
     --background: 240 10% 3.9%; /* neutral-950 */
     --foreground: 0 0% 98%; /* neutral-50 */
     
@@ -30,38 +62,6 @@
     --destructive-foreground: 0 0% 98%;
     
     --border: 240 5.9% 10%; /* neutral-900 */
-    --input: 240 5.9% 10%;
-    --ring: 243.8 91.4% 65.1%;
-    
-    --radius: 0.5rem;
-  }
- 
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    
-    --primary: 243.8 91.4% 65.1%;
-    --primary-foreground: 240 6.7% 97.5%;
-    
-    --secondary: 240 4.8% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    
-    --muted: 240 4.8% 15.9%;
-    --muted-foreground: 240 3.7% 62.9%;
-    
-    --accent: 240 4.8% 25.9%;
-    --accent-foreground: 0 0% 98%;
-    
-    --destructive: 0 62.8% 50.6%;
-    --destructive-foreground: 0 0% 98%;
-    
-    --border: 240 5.9% 10%;
     --input: 240 5.9% 10%;
     --ring: 243.8 91.4% 65.1%;
   }

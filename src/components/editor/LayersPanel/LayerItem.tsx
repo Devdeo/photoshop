@@ -1,3 +1,4 @@
+
 // src/components/editor/LayersPanel/LayerItem.tsx
 "use client";
 
@@ -92,7 +93,7 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
       return (
         <div>
           <div
-            className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[11px] ${isActive ? "bg-neutral-800 text-neutral-50" : "hover:bg-neutral-900 text-neutral-300"}`}
+            className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[11px] ${isActive ? "bg-[#2563eb] text-white" : "hover:bg-[#f0f0f0] text-[#333]"}`}
             style={{ paddingLeft: `${depth * 12 + 8}px` }}
             onClick={() => setActiveLayer(layerId)}
           >
@@ -108,7 +109,7 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
               <span className="truncate">{layer.name}</span>
             </div>
             <button onClick={(e) => { e.stopPropagation(); toggleLayerVisibility(layerId); }}>
-              <Eye className={`w-3.5 h-3.5 ${layer.visible ? "text-neutral-300" : "text-neutral-700"}`} />
+              <Eye className={`w-3.5 h-3.5 ${layer.visible ? "text-[#444]" : "text-[#aaa]"}`} />
             </button>
           </div>
           {!groupLayer.collapsed && groupLayer.childrenIds.map(childId => (
@@ -120,18 +121,18 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
     
     return (
       <div
-        className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[11px] ${isActive ? "bg-neutral-800 text-neutral-50" : "hover:bg-neutral-900 text-neutral-300"}`}
+        className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[11px] ${isActive ? "bg-[#2563eb] text-white" : "hover:bg-[#f0f0f0] text-[#333]"}`}
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
         onClick={() => setActiveLayer(layerId)}
       >
-        <div className="flex items-center gap-2 truncate">
+        <div className="flex items-center gap-2 truncate text-[#444]">
             <LayerTypeIcon type={layer.type} />
-            <span className="truncate">{layer.name}</span>
+            <span className={`truncate ${isActive ? 'text-white' : ''}`}>{layer.name}</span>
         </div>
 
         <div className="flex items-center gap-2">
           <button onClick={(e) => { e.stopPropagation(); toggleLayerVisibility(layerId); }}>
-            <Eye className={`w-3.5 h-3.5 ${layer.visible ? "text-neutral-300" : "text-neutral-700"}`} />
+            <Eye className={`w-3.5 h-3.5 ${layer.visible ? "text-[#444]" : "text-[#aaa]"}`} />
           </button>
           <button onClick={(e) => { e.stopPropagation(); handleToggleMask(); }} className="text-xs">
             🎭
@@ -142,7 +143,7 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
                 e.stopPropagation();
                 setEditingMaskLayer(editingMaskLayerId === layerId ? null : layerId);
               }}
-              className={`text-[10px] px-1 rounded ${editingMaskLayerId === layerId ? "bg-indigo-500 text-black" : "bg-neutral-700 text-neutral-300"}`}
+              className={`text-[10px] px-1 rounded ${editingMaskLayerId === layerId ? "bg-[#2563eb] text-white" : "bg-neutral-200 text-neutral-700"}`}
             >
               Mask
             </button>

@@ -45,7 +45,11 @@ export function LeftToolbar({ mobile = false }: { mobile?: boolean }) {
             variant={isActive ? 'primary' : 'ghost'}
             size="icon"
             onClick={() => setActiveTool(tool.id as any)}
-            className={`w-10 h-10 flex-shrink-0 ${isActive ? 'bg-indigo-500 text-black hover:bg-indigo-400' : 'text-neutral-400 hover:text-neutral-50 hover:bg-neutral-800'}`}
+            className={`w-10 h-10 flex-shrink-0 rounded-md 
+              ${isActive 
+                ? "bg-[#2563eb] text-white hover:bg-[#3b82f6]" 
+                : "text-[#444] hover:bg-[#eaeaea]"
+              }`}
             title={tool.label}
           >
             {tool.icon}

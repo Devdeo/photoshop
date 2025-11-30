@@ -1,3 +1,4 @@
+
 // src/components/editor/LayersPanel/LayersPanel.tsx
 "use client";
 
@@ -49,9 +50,9 @@ export function LayersPanel() {
   }
 
   return (
-    <div className="h-full flex flex-col bg-neutral-950 border-l border-neutral-800">
+    <div className="h-full flex flex-col bg-white">
       {/* Header */}
-      <div className="px-3 py-2 border-b border-neutral-800 text-xs font-semibold text-neutral-300 flex items-center justify-between">
+      <div className="px-3 py-2 border-b border-[#eaeaea] bg-[#f8f8f8] text-xs font-semibold text-[#444] flex items-center justify-between">
         Layers
       </div>
       
@@ -63,7 +64,7 @@ export function LayersPanel() {
       </div>
       
       {/* Footer */}
-      <div className="p-2 border-t border-neutral-800 flex justify-end gap-1">
+      <div className="p-2 border-t border-[#eaeaea] flex justify-end gap-1">
           <Button onClick={() => handleAddLayer('raster')} variant="secondary" size="icon" title="New Layer">
               <ImageIcon className="w-4 h-4" />
           </Button>

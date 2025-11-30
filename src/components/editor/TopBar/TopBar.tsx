@@ -105,12 +105,12 @@ export function TopBar() {
 
 
   return (
-    <div className="h-10 border-b border-neutral-800 bg-neutral-950 flex items-center justify-between px-3 gap-3">
+    <div className="h-full flex items-center justify-between px-3 gap-3">
       {/* Left */}
       <div className="flex items-center gap-2 text-sm flex-shrink-0">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="font-semibold text-neutral-300">Pixflow</Button>
+            <Button variant="ghost" size="sm" className="font-semibold text-foreground">Pixflow</Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem onSelect={() => document && saveProject(document)}>
@@ -139,7 +139,7 @@ export function TopBar() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <span className="text-xs text-neutral-500 truncate hidden sm:block">
+        <span className="text-xs text-muted-foreground truncate hidden sm:block">
           {document ? document.meta.name : "Loading..."}
         </span>
       </div>
@@ -153,7 +153,7 @@ export function TopBar() {
           Redo
         </Button>
 
-        <span className="w-px h-4 bg-neutral-700 mx-1" />
+        <span className="w-px h-4 bg-border mx-1" />
 
         {activeTool === "crop" && (
           <>
@@ -254,7 +254,7 @@ export function TopBar() {
           Deselect
         </Button>
         
-        <span className="w-px h-4 bg-neutral-700 mx-1" />
+        <span className="w-px h-4 bg-border mx-1" />
         
         <Button
           onClick={async () => {
@@ -284,9 +284,9 @@ export function TopBar() {
 
       {/* Right */}
       <div className="flex items-center gap-2 text-xs flex-shrink-0">
-        <div className="hidden sm:flex items-center gap-2">
-            <span className="text-neutral-500">Zoom:</span>
-            <span className="font-medium text-neutral-300">{(zoom * 100).toFixed(0)}%</span>
+        <div className="hidden sm:flex items-center gap-2 text-muted-foreground">
+            <span>Zoom:</span>
+            <span className="font-medium text-foreground">{(zoom * 100).toFixed(0)}%</span>
             <Button
             onClick={() => setZoom(1)}
             variant="secondary"

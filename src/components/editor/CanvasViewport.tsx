@@ -253,7 +253,7 @@ export function CanvasViewport() {
 
   return (
     <div
-      className="w-full h-full flex items-center justify-center bg-neutral-900 overflow-hidden touch-none"
+      className="w-full h-full flex items-center justify-center bg-[#e5e5e5] overflow-hidden touch-none"
       onWheel={handleWheel}
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
@@ -262,7 +262,7 @@ export function CanvasViewport() {
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
     >
-      <div className="relative bg-neutral-950 border border-neutral-700/50 shadow-lg"
+      <div className="relative bg-white shadow-[0_0_0_1px_#dcdcdc]"
         style={{
             width: document?.meta.width ?? 0,
             height: document?.meta.height ?? 0,
@@ -284,5 +284,3 @@ export function CanvasViewport() {
     </div>
   );
 }
-
-    

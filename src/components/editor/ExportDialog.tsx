@@ -1,3 +1,4 @@
+
 // src/components/editor/ExportDialog.tsx
 "use client";
 
@@ -58,8 +59,8 @@ export default function ExportDialog({ open, onClose }: ExportDialogProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex justify-center items-center">
-      <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-6 w-full max-w-md shadow-2xl text-neutral-200 space-y-6">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 flex justify-center items-center">
+      <div className="bg-white border border-[#dcdcdc] rounded-xl p-6 w-full max-w-md shadow-2xl text-[#111] space-y-6">
         <h2 className="text-lg font-semibold">Export Image</h2>
 
         {/* Format */}
