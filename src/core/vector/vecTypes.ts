@@ -6,6 +6,7 @@ export interface VecPoint {
   cx2: number; // control 2
   cy2: number;
   smooth: boolean;
+  selected?: boolean;
 }
 
 export interface VecPath {

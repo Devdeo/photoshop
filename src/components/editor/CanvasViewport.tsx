@@ -19,6 +19,7 @@ import { getStraightenAngle } from "@/core/tools/straightenTool";
 import { throttleAnimationFrame } from "@/core/performance/throttle";
 import { clearAllLayerCache } from "@/core/rendering/cacheStore";
 import { markDirty } from "@/core/rendering/dirtyTracker";
+import { AnyLayer } from "@/core/document/types";
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -141,6 +142,53 @@ export function CanvasViewport() {
       }
 
       ctx.restore();
+      
+      // After main document render
+      if (document && activeLayerId) {
+        const activeLayer = document.layers[activeLayerId] as AnyLayer;
+
+        if (activeLayer && activeLayer.type === "vector") {
+          const vLayer = activeLayer;
+
+          ctx.save();
+          ctx.translate(offset.x, offset.y);
+          ctx.scale(zoom, zoom);
+
+          ctx.lineWidth = 1 / zoom;
+          ctx.strokeStyle = "#38bdf8"; // cyan-ish
+          ctx.fillStyle = "#38bdf8";
+
+          vLayer.paths.forEach((path) => {
+            path.points.forEach((p) => {
+              // handle lines
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.cx1, p.cy1);
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.cx2, p.cy2);
+              ctx.stroke();
+
+              // handles
+              ctx.beginPath();
+              ctx.arc(p.cx1, p.cy1, 3 / zoom, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(p.cx2, p.cy2, 3 / zoom, 0, Math.PI * 2);
+              ctx.fill();
+
+              // anchor
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, (p.selected ? 5 : 4) / zoom, 0, Math.PI * 2);
+              ctx.fillStyle = p.selected ? "#f97316" : "#f1f5f9"; // orange vs light
+              ctx.fill();
+              ctx.stroke(); // Add a stroke for better visibility
+              ctx.fillStyle = "#38bdf8"; // reset for handles next
+            });
+          });
+
+          ctx.restore();
+        }
+      }
     });
 
     const loop = () => {
