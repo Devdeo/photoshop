@@ -7,6 +7,8 @@ export function renderVectorLayer(
   ctx.save();
   ctx.globalAlpha = layer.opacity;
 
+  if (!layer.paths) return;
+
   for (const path of layer.paths) {
     const pts = path.points;
     if (pts.length < 2) continue;

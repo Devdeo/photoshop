@@ -34,7 +34,7 @@ export default function VectorPanel() {
         <Label className="text-xs">Stroke Color</Label>
         <Input
           type="color"
-          value={vecLayer.stroke}
+          value={vecLayer.stroke || "#000000"}
           onChange={(e) => update("stroke", e.target.value)}
           className="w-full h-8"
         />
@@ -44,7 +44,7 @@ export default function VectorPanel() {
         <Label className="text-xs">Fill Color</Label>
         <Input
           type="color"
-          value={vecLayer.fill ?? "#000000"}
+          value={vecLayer.fill ?? "#ffffff"}
           onChange={(e) => update("fill", e.target.value)}
           className="w-full h-8"
         />
@@ -56,7 +56,7 @@ export default function VectorPanel() {
           type="range"
           min={1}
           max={40}
-          value={vecLayer.strokeWidth}
+          value={vecLayer.strokeWidth || 1}
           onChange={(e) => update("strokeWidth", Number(e.target.value))}
           className="w-full"
         />
