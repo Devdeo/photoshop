@@ -1,10 +1,10 @@
-
 // src/components/editor/BottomTimeline.tsx
 "use client";
 
 import { useHistoryStore } from "@/state/useHistoryStore";
 import type { HistoryEntry } from "@/state/useHistoryStore";
 import { useEditorStore } from "@/state/useEditorStore";
+import { Button } from "../ui/button";
 
 export function HistoryTimeline() {
   const history = useHistoryStore((s) => s.history);
