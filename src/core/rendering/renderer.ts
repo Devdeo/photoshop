@@ -1,3 +1,4 @@
+
 // src/core/rendering/renderer.ts
 
 import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask, GroupLayer, SmartObjectLayer, VecLayer } from "@/core/document/types";
@@ -6,10 +7,10 @@ import { drawMarchingAnts } from "../selection/marchingAnts";
 import { applyAdjustments } from "@/core/adjustments/filterEngine";
 import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
 import { applyMaskToBitmap } from "@/core/mask/maskEngine";
-import { clearDirty, getDirtyRegion, markDirty } from "./dirtyTracker";
-import { clearLayerCache, getLayerCache, setLayerCache } from "./cacheStore";
-import { getDisplacement } from "../liquify/liquifyState";
-import { applyLiquifyToBitmap } from "../liquify/liquifyEngine";
+import { clearDirty, getDirtyRegion, markDirty } from "@/core/rendering/dirtyTracker";
+import { clearLayerCache, getLayerCache, setLayerCache } from "@/core/rendering/cacheStore";
+import { getDisplacement } from "../tools/liquify/liquifyState";
+import { applyLiquifyToBitmap } from "../tools/liquify/liquifyEngine";
 import { renderVectorLayer } from "../vector/renderPath";
 import { useEditorStore } from "@/state/useEditorStore";
 import { gaussianBlur } from "../filters/gaussian";
@@ -92,7 +93,7 @@ async function renderLayerContents(ctx: CanvasRenderingContext2D, layer: AnyLaye
       }
     }
   } else if (layer.type === 'vector') {
-    renderVectorLayer(ctx, layer as VecLayer, outlineOnly);
+    renderVectorLayer(ctx, layer as VecLayer);
   } else if (layer.type === 'smartobject') {
     const soLayer = layer as SmartObjectLayer;
     let cachedSO = getLayerCache(soLayer.id + '-so-render');
@@ -248,3 +249,5 @@ export async function renderDocument(
     drawMarchingAnts(ctx, selectionPath, time);
   }
 }
+
+    

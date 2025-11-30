@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { Tool, PointerData } from "./ToolBase";
@@ -6,10 +7,10 @@ import { useEditorStore } from "@/state/useEditorStore";
 import { getBitmap, ensureBitmap } from "@/core/rendering/bitmapStore";
 import { brushMask } from "@/core/rendering/brushUtils";
 import { getSelectionMask } from "@/core/selection/selectionState";
-import { sampleAround } from "@/core/painting/smudgeKernel";
+import { sampleAround } from "@/core/raster/painting/smudgeKernel";
 import { markDirty } from "@/core/rendering/dirtyTracker";
 import { useBrushSettings } from "@/state/useBrushSettings";
-import { clearLayerCache } from "../rendering/cacheStore";
+import { clearLayerCache } from "@/core/rendering/cacheStore";
 
 export function createSmudgeTool(): Tool {
   let dragging = false;
@@ -114,3 +115,5 @@ export function createSmudgeTool(): Tool {
     onPointerUp,
   };
 }
+
+    

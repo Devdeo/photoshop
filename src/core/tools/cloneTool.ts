@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Tool, PointerData } from "./ToolBase";
@@ -178,3 +179,5 @@ export function createCloneTool(): Tool {
     onPointerUp,
   };
 }
+
+    

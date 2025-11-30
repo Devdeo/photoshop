@@ -64,7 +64,7 @@ export default function LayerStylePanel() {
       ...styles,
       [section]: { ...(styles[section] || { enabled: false }), [key]: value, enabled: true },
     };
-    const newLayers = { ...doc.layers, [id]: { ...layer, styles: newStyles } };
+    const newLayers = { ...doc!.layers, [id!]: { ...layer, styles: newStyles } };
     setDoc({ ...doc, layers: newLayers });
   }
 
@@ -74,7 +74,7 @@ export default function LayerStylePanel() {
       ...styles,
       [section]: { ...sectionStyles, enabled: !sectionStyles.enabled },
     };
-    const newLayers = { ...doc.layers, [id]: { ...layer, styles: newStyles } };
+    const newLayers = { ...doc!.layers, [id!]: { ...layer, styles: newStyles } };
     setDoc({ ...doc, layers: newLayers });
   }
 

@@ -16,7 +16,7 @@ export default function Rulers({ onCreateGuide }: RulersProps) {
     <>
       {/* Top ruler */}
       <div
-        className="absolute top-0 left-5 h-5 bg-card border-b border-border select-none cursor-row-resize"
+        className="absolute top-0 left-14 h-5 bg-card border-b border-border select-none cursor-row-resize z-30"
         style={{ right: "20rem" }}
         onMouseDown={(e) => {
           // Adjust for component's top offset if it has one
@@ -26,7 +26,7 @@ export default function Rulers({ onCreateGuide }: RulersProps) {
 
       {/* Left ruler */}
       <div
-        className="absolute top-5 left-0 w-5 bg-card border-r border-border select-none cursor-col-resize"
+        className="absolute top-14 left-0 w-5 bg-card border-r border-border select-none cursor-col-resize z-30"
         style={{ bottom: "7rem" }}
         onMouseDown={(e) => {
           // Adjust for component's left offset

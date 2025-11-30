@@ -2,7 +2,7 @@
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
-import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
+import type { AdjustmentLayer } from "@/core/document/types";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 
@@ -24,7 +24,7 @@ export default function AdjustmentsPanel() {
     const updated = { ...layer, ...values };
     const newDoc = {
       ...doc,
-      layers: { ...doc.layers, [activeLayerId]: updated },
+      layers: { ...doc.layers, [activeLayerId!]: updated },
     };
     setDocument(newDoc);
   }

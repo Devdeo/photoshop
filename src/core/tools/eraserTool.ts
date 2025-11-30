@@ -1,3 +1,4 @@
+
 // src/core/tools/eraserTool.ts
 "use client";
 
@@ -135,3 +136,5 @@ export function createEraserTool(): Tool {
     onPointerUp,
   };
 }
+
+    

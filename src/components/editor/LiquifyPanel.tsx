@@ -1,6 +1,6 @@
 "use client";
 
-import { LiquifyMode } from "@/core/liquify/liquifyBrush";
+import { LiquifyMode } from "@/core/tools/liquify/liquifyBrush";
 import { useState } from "react";
 import { Label } from "../ui/label";
 import { Button } from "../ui/button";
@@ -19,7 +19,7 @@ export default function LiquifyPanel() {
           <Button
             key={m}
             onClick={() => setMode(m)}
-            variant={mode === m ? "primary" : "secondary"}
+            variant={mode === m ? "default" : "secondary"}
             size="sm"
             className="capitalize"
           >

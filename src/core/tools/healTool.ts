@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Tool, PointerData } from "./ToolBase";
@@ -163,3 +164,5 @@ export function createHealTool(): Tool {
     onPointerUp,
   };
 }
+
+    

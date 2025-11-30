@@ -1,3 +1,4 @@
+
 // src/core/tools/transformTool.ts
 import type { Tool, PointerData } from "./ToolBase";
 import { useEditorStore } from "@/state/useEditorStore";
@@ -120,3 +121,5 @@ export function createTransformTool(): Tool {
     onPointerUp,
   };
 }
+
+    

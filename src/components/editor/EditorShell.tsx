@@ -4,14 +4,13 @@
 import { useState } from "react";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import CommandPalette from "./CommandPalette";
-import { TopBar } from "./TopBar";
-import { LeftToolbar } from "./LeftToolbar";
-import { RightPanels } from "./RightPanels";
+import { TopBar } from "./TopBar/TopBar";
+import { LeftToolbar } from "./LeftToolbar/LeftToolbar";
+import { RightPanels } from "./RightPanels/RightPanels";
 import { CanvasViewport } from "./CanvasViewport";
 import { Logo } from "../icons/logo";
 import useAutosave from "@/hooks/useAutosave";
-import { HistoryTimeline } from "./BottomTimeline";
-import ExportDialog from "./ExportDialog";
+import { BottomTimeline } from "./BottomTimeline";
 import Rulers from "./Rulers";
 import GuideOverlay from "./GuideOverlay";
 import { useGuideStore } from "@/state/useGuideStore";
@@ -51,7 +50,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
           <CanvasViewport />
         </div>
         <div className="h-28 border-t border-border bg-card">
-          <HistoryTimeline />
+          <BottomTimeline />
         </div>
       </main>
 

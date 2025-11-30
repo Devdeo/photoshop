@@ -11,6 +11,7 @@ import LiquifyPanel from "./LiquifyPanel";
 import SmudgePanel from "./SmudgePanel";
 import VectorPanel from "./VectorPanel";
 import LayerStylePanel from "./LayerStylePanel";
+import ShapePanel from "./ShapePanel";
 
 
 export function RightPanels() {
@@ -39,6 +40,7 @@ export function RightPanels() {
       <div className="border-t border-border pt-3 space-y-4 overflow-y-auto">
         {showBrushPanel && <BrushPanel />}
         {showTextPanel && <TextPanel />}
+        {activeLayer?.type === "vector" && <ShapePanel />}
         {showAdjustmentsPanel && <AdjustmentsPanel />}
         {showLiquifyPanel && <LiquifyPanel />}
         {showSmudgePanel && <SmudgePanel />}

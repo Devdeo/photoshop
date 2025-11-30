@@ -1,0 +1,139 @@
+// src/components/editor/LayersPanel/LayerItem.tsx
+"use client";
+
+import { useEditorStore } from "@/state/useEditorStore";
+import type { AnyLayer, LayerMask, GroupLayer } from "@/core/document/types";
+import { ensureBitmap } from "@/core/rendering/bitmapStore";
+
+export function LayerItem({ layerId, depth }: { layerId: string, depth: number }) {
+    const document = useEditorStore((s) => s.document);
+    const activeLayerId = useEditorStore((s) => s.activeLayerId);
+    const editingMaskLayerId = useEditorStore((s) => s.editingMaskLayerId);
+    const { 
+      setActiveLayer, 
+      toggleLayerVisibility, 
+      setEditingMaskLayer,
+      setDocument 
+    } = useEditorStore.getState();
+
+    if (!document) return null;
+    const layer = document.layers[layerId] as AnyLayer;
+    if (!layer) return null;
+
+    const isActive = activeLayerId === layerId;
+
+    function handleToggleMask() {
+      const doc = document;
+      if (!doc) return;
+    
+      const layer = doc.layers[layerId] as AnyLayer;
+      const masks = doc.masks ?? {};
+    
+      // remove mask
+      if (layer.maskId && masks[layer.maskId]) {
+        const newMasks = { ...masks };
+        delete newMasks[layer.maskId];
+    
+        const updatedLayer: AnyLayer = { ...layer };
+        delete (updatedLayer as any).maskId;
+    
+        setDocument({
+          ...doc,
+          masks: newMasks,
+          layers: { ...doc.layers, [layerId]: updatedLayer },
+        });
+        return;
+      }
+    
+      // add mask
+      const maskId = "mask-" + crypto.randomUUID().slice(0, 6);
+    
+      const maskBitmapId = "mask-bitmap-" + maskId;
+      const w = doc.meta.width;
+      const h = doc.meta.height;
+      const imageData = new ImageData(w, h);
+      imageData.data.fill(255);
+      ensureBitmap(maskBitmapId, w, h);
+    
+      const maskDef: LayerMask = {
+        id: maskId,
+        bitmapId: maskBitmapId,
+      };
+    
+      const newMasks = {
+        ...masks,
+        [maskId]: maskDef,
+      };
+    
+      const updatedLayer: AnyLayer = {
+        ...layer,
+        maskId,
+      };
+    
+      setDocument({
+        ...doc,
+        masks: newMasks,
+        layers: { ...doc.layers, [layerId]: updatedLayer },
+      });
+    }
+
+    if (layer.type === 'group') {
+      const groupLayer = layer as GroupLayer;
+      return (
+        <div>
+          <div
+            className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-xs ${isActive ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}
+            style={{ paddingLeft: `${depth * 12 + 8}px` }}
+            onClick={() => setActiveLayer(layerId)}
+          >
+            <div className="flex items-center gap-2">
+              <button onClick={(e) => {
+                e.stopPropagation();
+                const updatedLayer = { ...groupLayer, collapsed: !groupLayer.collapsed };
+                setDocument({ ...document, layers: { ...document.layers, [layerId]: updatedLayer } });
+              }}>
+                {groupLayer.collapsed ? '▶' : '▼'}
+              </button>
+              <span>{layer.name}</span>
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); toggleLayerVisibility(layerId); }}>
+              {layer.visible ? "👁" : "🚫"}
+            </button>
+          </div>
+          {!groupLayer.collapsed && groupLayer.childrenIds.map(childId => (
+            <LayerItem key={childId} layerId={childId} depth={depth + 1} />
+          ))}
+        </div>
+      );
+    }
+    
+    return (
+      <div
+        className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-xs ${isActive ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}
+        style={{ paddingLeft: `${depth * 12 + 8}px` }}
+        onClick={() => setActiveLayer(layerId)}
+      >
+        <span>{layer.name}</span>
+
+        <div className="flex items-center gap-2">
+          <button onClick={(e) => { e.stopPropagation(); toggleLayerVisibility(layerId); }}>
+            {layer.visible ? "👁" : "🚫"}
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); handleToggleMask(); }} className="text-xs">
+            🎭
+          </button>
+          {layer.maskId && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditingMaskLayer(editingMaskLayerId === layerId ? null : layerId);
+              }}
+              className={`text-[10px] px-1 rounded ${editingMaskLayerId === layerId ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}
+            >
+              edit mask
+            </button>
+          )}
+        </div>
+      </div>
+    );
+}

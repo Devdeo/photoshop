@@ -133,4 +133,3 @@ export async function applyLayerStyles(ctx: CanvasRenderingContext2D, layer: Any
     // Finally, draw the result to the main context
     ctx.drawImage(effectsCanvas, 0, 0);
   }
-  

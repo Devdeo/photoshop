@@ -48,7 +48,7 @@ export function TextPanel() {
   const t = layer as TextLayer;
 
   function update(values: Partial<TextLayer>) {
-    updateLayer(layer.id, (l) => ({ ...l, ...values }));
+    updateLayer(layer!.id, (l) => ({ ...l, ...values }));
   }
 
   return (
