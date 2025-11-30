@@ -1,7 +1,7 @@
 // src/core/tools/shapeTool.ts
 import type { Tool, PointerData } from "./ToolBase";
 import { useEditorStore } from "@/state/useEditorStore";
-import type { VectorLayer, VectorShape } from "@/core/document/types";
+import type { VecLayer } from "@/core/vector/vecTypes";
 
 export function createShapeTool(): Tool {
   let drawing = false;
@@ -18,19 +18,7 @@ export function createShapeTool(): Tool {
 
     const id = "shape-" + crypto.randomUUID().slice(0, 6);
 
-    const shape: VectorShape = {
-      id: "shape-rect-1",
-      type: "rect",
-      x: 0,
-      y: 0,
-      width: 1,
-      height: 1,
-      fill: "#22c55e",
-      stroke: "#ffffff",
-      strokeWidth: 0,
-    };
-
-    const layer: VectorLayer = {
+    const layer: VecLayer = {
       id,
       name: "Shape",
       type: "vector",
@@ -40,7 +28,21 @@ export function createShapeTool(): Tool {
       position: { x: start.x, y: start.y },
       size: { width: 1, height: 1 },
       rotation: 0,
-      shapes: [shape],
+      paths: [
+        {
+          id: "path-1",
+          closed: true,
+          points: [
+            { x: 0, y: 0, cx1: 0, cy1: 0, cx2: 0, cy2: 0, smooth: true },
+            { x: 1, y: 0, cx1: 1, cy1: 0, cx2: 1, cy2: 0, smooth: true },
+            { x: 1, y: 1, cx1: 1, cy1: 1, cx2: 1, cy2: 1, smooth: true },
+            { x: 0, y: 1, cx1: 0, cy1: 1, cx2: 0, cy2: 1, smooth: true },
+          ],
+        },
+      ],
+      stroke: "#ffffff",
+      fill: "#22c55e",
+      strokeWidth: 2,
     };
 
     const newDoc = {
@@ -61,28 +63,27 @@ export function createShapeTool(): Tool {
     const doc = state.document;
     if (!doc) return;
 
-    const layer = doc.layers[tempLayerId] as VectorLayer;
+    const layer = doc.layers[tempLayerId] as VecLayer;
     if (!layer || layer.type !== "vector") return;
 
-    const shape = layer.shapes[0];
-    const x2 = e.x;
-    const y2 = e.y;
-    const x1 = layer.position.x;
-    const y1 = layer.position.y;
-    
-    const width = x2 - x1;
-    const height = y2 - y1;
+    const width = e.x - start.x;
+    const height = e.y - start.y;
 
-    const newShape: VectorShape = {
-      ...shape,
-      width: width,
-      height: height,
-    };
-
-    const updatedLayer: VectorLayer = {
+    const updatedLayer: VecLayer = {
       ...layer,
-      shapes: [newShape],
-      size: {width, height}
+      position: { x: start.x, y: start.y },
+      size: { width, height },
+      paths: [
+        {
+          ...layer.paths[0],
+          points: [
+            { x: 0, y: 0, cx1: 0, cy1: 0, cx2: 0, cy2: 0, smooth: true },
+            { x: width, y: 0, cx1: width, cy1: 0, cx2: width, cy2: 0, smooth: true },
+            { x: width, y: height, cx1: width, cy1: height, cx2: width, cy2: height, smooth: true },
+            { x: 0, y: height, cx1: 0, cy1: height, cx2: 0, cy2: height, smooth: true },
+          ],
+        },
+      ],
     };
 
     const newDoc = {

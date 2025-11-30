@@ -2,13 +2,15 @@
 "use client";
 
 import { useEditorStore, type ToolId } from "@/state/useEditorStore";
-import { Brush, Eraser, Move, Type, Square, Lasso, MousePointer, Crop, RotateCcw, Copy, Droplet, Waves, Hand } from "lucide-react";
+import { Brush, Eraser, Move, Type, Square, Lasso, MousePointer, Crop, RotateCcw, Copy, Droplet, Waves, Hand, Pen, MoveUpLeft } from "lucide-react";
 
 const tools: { id: ToolId; label: string; icon: React.ReactNode }[] = [
   { id: "move", label: "Pan", icon: <Move size={20} /> },
   { id: "transform", label: "Transform", icon: <MousePointer size={20} /> },
   { id: "rectSelect", label: "Rectangle Select", icon: <Square size={20} /> },
   { id: "lasso", label: "Lasso Select", icon: <Lasso size={20} /> },
+  { id: "pen", label: "Pen", icon: <Pen size={20} /> },
+  { id: "pathSelect", label: "Path Select", icon: <MoveUpLeft size={20} /> },
   { id: "brush", label: "Brush", icon: <Brush size={20} /> },
   { id: "eraser", label: "Eraser", icon: <Eraser size={20} /> },
   { id: "clone", label: "Clone", icon: <Copy size={20} /> },

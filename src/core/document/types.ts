@@ -1,4 +1,5 @@
 // src/core/document/types.ts
+import type { VecPath } from '@/core/vector/vecTypes';
 
 export type BlendMode =
   | "normal"
@@ -39,23 +40,12 @@ export interface RasterLayer extends BaseLayer {
   bitmapId: string;
 }
 
-export type ShapeType = "rect";
-
-export interface VectorShape {
-  id: string;
-  type: ShapeType;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  fill: string;
-  stroke: string;
-  strokeWidth: number;
-}
-
-export interface VectorLayer extends BaseLayer {
+export interface VecLayer extends BaseLayer {
   type: "vector";
-  shapes: VectorShape[];
+  stroke: string;
+  fill: string | null;
+  strokeWidth: number;
+  paths: VecPath[];
 }
 
 export interface TextLayer extends BaseLayer {
@@ -73,9 +63,9 @@ export interface GroupLayer extends BaseLayer {
 
 export type AnyLayer =
   | RasterLayer
-  | VectorLayer
   | TextLayer
-  | GroupLayer;
+  | GroupLayer
+  | VecLayer;
 
 export interface DocumentMeta {
   id: string;

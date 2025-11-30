@@ -1,6 +1,6 @@
 // src/core/rendering/renderer.ts
 
-import type { DocumentState, AnyLayer, VectorLayer, TextLayer, RasterLayer, LayerMask } from "@/core/document/types";
+import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask, VecLayer } from "@/core/document/types";
 import { getBitmap } from "./bitmapStore";
 import { getSelectionMask } from "../selection/selectionState";
 import { drawMarchingAnts } from "../selection/marchingAnts";
@@ -11,6 +11,7 @@ import { clearDirty, getDirtyRegion, markDirty } from "./dirtyTracker";
 import { clearLayerCache, getLayerCache, setLayerCache } from "./cacheStore";
 import { getDisplacement } from "../liquify/liquifyState";
 import { applyLiquifyToBitmap } from "../liquify/liquifyEngine";
+import { renderVectorLayer } from "../vector/renderPath";
 
 function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -49,18 +50,7 @@ function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasEle
     ctx.textAlign = tLayer.align;
     ctx.fillText(tLayer.text || 'Text', 0, tLayer.fontSize);
   } else if (layer.type === 'vector') {
-    const vLayer = layer as VectorLayer;
-    vLayer.shapes.forEach(shape => {
-      if (shape.type === 'rect') {
-        ctx.fillStyle = shape.fill;
-        ctx.strokeStyle = shape.stroke;
-        ctx.lineWidth = shape.strokeWidth;
-        ctx.beginPath();
-        ctx.rect(0, 0, vLayer.size.width, vLayer.size.height);
-        ctx.fill();
-        if (shape.strokeWidth > 0) ctx.stroke();
-      }
-    });
+    renderVectorLayer(ctx, layer as VecLayer);
   }
   return canvas;
 }
@@ -100,7 +90,7 @@ export function renderDocument(
       clearLayerCache(layer.id);
       continue;
     }
-    if (layer.type === 'adjustment') {
+    if ((layer as any).type === 'adjustment') {
       adjustments.push(layer as AdjustmentLayer);
       clearLayerCache(layer.id); // Adjustments affect all subsequent layers
       continue;
@@ -111,7 +101,7 @@ export function renderDocument(
     if (!cached) {
       const singleLayerCanvas = renderLayerToCanvas(layer, doc);
 
-      if (adjustments.length > 0) {
+      if (adjustments.length > 0 && layer.type === 'raster') {
           const adjCtx = singleLayerCanvas.getContext('2d')!;
           let bmp = adjCtx.getImageData(0, 0, singleLayerCanvas.width, singleLayerCanvas.height);
           adjustments.forEach(adj => {

@@ -21,7 +21,9 @@ export type ToolId =
   | "clone"
   | "heal"
   | "liquify"
-  | "smudge";
+  | "smudge"
+  | "pen"
+  | "pathSelect";
 
 export interface HistoryEntry {
   id: string;
