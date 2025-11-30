@@ -20,7 +20,8 @@ export type ToolId =
   | "straighten"
   | "clone"
   | "heal"
-  | "liquify";
+  | "liquify"
+  | "smudge";
 
 export interface HistoryEntry {
   id: string;

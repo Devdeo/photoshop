@@ -1,3 +1,4 @@
+
 // src/core/tools/registry.ts
 
 import type { Tool } from "./ToolBase";
@@ -14,6 +15,7 @@ import { createStraightenTool } from "./straightenTool";
 import { createCloneTool } from "./cloneTool";
 import { createHealTool } from "./healTool";
 import { createLiquifyTool } from "./liquifyTool";
+import { createSmudgeTool } from "./smudgeTool";
 
 const toolInstances: Record<string, Tool> = {
   move: createMoveTool(),
@@ -29,6 +31,7 @@ const toolInstances: Record<string, Tool> = {
   clone: createCloneTool(),
   heal: createHealTool(),
   liquify: createLiquifyTool(),
+  smudge: createSmudgeTool(),
 };
 
 export function getToolById(id: string): Tool | null {
