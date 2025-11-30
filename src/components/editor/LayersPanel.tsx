@@ -3,7 +3,7 @@
 import { useEditorStore } from "@/state/useEditorStore";
 import type { AnyLayer } from "@/core/document/types";
 
-export default function LayersPanel() {
+export function LayersPanel() {
   const document = useEditorStore((s) => s.document);
   const activeLayerId = useEditorStore((s) => s.activeLayerId);
   const setActiveLayer = useEditorStore((s) => s.setActiveLayer);
@@ -11,7 +11,7 @@ export default function LayersPanel() {
   const addLayer = useEditorStore((s) => s.addLayer);
 
   if (!document) {
-    return <div className="text-neutral-400 text-xs">No document</div>;
+    return <div className="text-muted-foreground text-xs">No document</div>;
   }
 
   const { layers, layerOrder } = document;
@@ -38,7 +38,7 @@ export default function LayersPanel() {
         <div className="font-semibold text-sm">Layers</div>
         <button
           onClick={handleAddLayer}
-          className="px-2 py-1 rounded bg-neutral-800 text-xs hover:bg-neutral-700"
+          className="px-2 py-1 rounded bg-secondary text-secondary-foreground text-xs hover:bg-accent"
         >
           + Layer
         </button>
@@ -56,8 +56,8 @@ export default function LayersPanel() {
               className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-xs
                 ${
                   isActive
-                    ? "bg-indigo-600 text-white"
-                    : "bg-neutral-800 text-neutral-300 hover:bg-neutral-700"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-secondary-foreground hover:bg-accent"
                 }`}
               onClick={() => setActiveLayer(id)}
             >
