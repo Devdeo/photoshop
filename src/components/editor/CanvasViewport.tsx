@@ -14,6 +14,8 @@ import { getToolById } from "@/core/tools/registry";
 import type { PointerData, ToolContext } from "@/core/tools/ToolBase";
 import { createRasterLayerFromFile } from "@/core/file/imageLoader";
 import { computeTransformBox } from "@/core/transform/computeBox";
+import { getCropBox } from "@/core/crop/cropState";
+import { getStraightenAngle } from "@/core/tools/straightenTool";
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -99,6 +101,42 @@ export function CanvasViewport() {
         }
       }
       
+      // draw crop overlay if crop tool active
+      const crop = getCropBox();
+      if (crop) {
+        // darken outside region
+        ctx.save();
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
+        ctx.fillRect(0, 0, canvas.width, crop.y);
+        ctx.fillRect(0, crop.y, crop.x, crop.height);
+        ctx.fillRect(crop.x + crop.width, crop.y, canvas.width - (crop.x + crop.width), crop.height);
+        ctx.fillRect(0, crop.y + crop.height, canvas.width, canvas.height - (crop.y + crop.height));
+        ctx.restore();
+
+        // crop border
+        ctx.save();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(crop.x, crop.y, crop.width, crop.height);
+        ctx.restore();
+
+        // handles (small squares)
+        const handleSize = 8;
+        const handles = [
+          { x: crop.x, y: crop.y },
+          { x: crop.x + crop.width, y: crop.y },
+          { x: crop.x + crop.width, y: crop.y + crop.height },
+          { x: crop.x, y: crop.y + crop.height },
+        ];
+
+        ctx.save();
+        ctx.fillStyle = "#fff";
+        handles.forEach((h) => {
+          ctx.fillRect(h.x - handleSize/2, h.y - handleSize/2, handleSize, handleSize);
+        });
+        ctx.restore();
+      }
+
       ctx.restore();
 
       animationFrameRef.current = requestAnimationFrame(draw);

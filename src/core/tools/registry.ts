@@ -9,6 +9,8 @@ import { createShapeTool } from "./shapeTool";
 import { createRectSelectTool } from "./selectRectTool";
 import { createLassoTool } from "./selectLassoTool";
 import { createTransformTool } from "./transformTool";
+import { createCropTool } from "./cropTool";
+import { createStraightenTool } from "./straightenTool";
 
 const toolInstances: Record<string, Tool> = {
   move: createMoveTool(),
@@ -19,6 +21,8 @@ const toolInstances: Record<string, Tool> = {
   rectSelect: createRectSelectTool(),
   lasso: createLassoTool(),
   transform: createTransformTool(),
+  crop: createCropTool(),
+  straighten: createStraightenTool(),
 };
 
 export function getToolById(id: string): Tool | null {

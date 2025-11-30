@@ -24,7 +24,7 @@ export default function LandingPage() {
       <header className="p-4 flex justify-between items-center border-b">
         <div className="font-bold text-2xl">PIXFLOW</div>
         <nav>
-          <Button variant="primary" asChild>
+          <Button variant="default" asChild>
             <Link href="/editor/new-project">
               New Project <ArrowRight className="ml-2" />
             </Link>

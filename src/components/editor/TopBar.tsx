@@ -12,6 +12,8 @@ import { useEffect, useState } from "react";
 import { createRasterLayerFromFile } from "@/core/file/imageLoader";
 import { exportDocumentAsPNG } from "@/core/file/imageExporter";
 import { saveAutosave, clearAutosave } from "@/core/storage/localAutosave";
+import { getCropBox, clearCrop } from "@/core/crop/cropState";
+import { applyCropToDocument } from "@/core/crop/cropLogic";
 
 export function TopBar() {
   const undo = useEditorStore((s) => s.undo);
@@ -24,6 +26,8 @@ export function TopBar() {
   const pushHistory = useEditorStore((s) => s.pushHistory);
   const selectionPath = useEditorStore((s) => s.selectionPath);
   const addNewLayer = useEditorStore((s) => s.addNewLayer);
+  const activeTool = useEditorStore((s) => s.activeTool);
+  const setActiveTool = useEditorStore((s) => s.setActiveTool);
   
   const [clipboardState, setClipboardState] = useState(hasClipboard());
   
@@ -85,6 +89,34 @@ export function TopBar() {
         </button>
 
         <span className="w-px h-4 bg-border mx-1" />
+
+        {activeTool === "crop" && (
+          <>
+            <button
+              onClick={() => {
+                const crop = getCropBox();
+                if (!crop || !document) return;
+
+                const newDoc = applyCropToDocument(document, crop);
+                setDocument(newDoc);
+                clearCrop();
+              }}
+              className="px-3 py-1 bg-green-600 rounded text-black"
+            >
+              Apply Crop
+            </button>
+
+            <button
+              onClick={() => {
+                clearCrop();
+                setActiveTool("move");
+              }}
+              className="px-3 py-1 bg-neutral-700 rounded"
+            >
+              Cancel
+            </button>
+          </>
+        )}
 
         <label className="px-2 py-1 bg-secondary rounded hover:bg-accent cursor-pointer">
           Open

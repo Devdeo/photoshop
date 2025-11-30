@@ -5,6 +5,7 @@
 import { create } from "zustand";
 import type { DocumentState, AnyLayer } from "@/core/document/types";
 import { renderDocument } from "@/core/rendering/renderer";
+import { startCrop } from "@/core/crop/cropState";
 
 export type ToolId =
   | "move"
@@ -14,7 +15,9 @@ export type ToolId =
   | "lasso"
   | "shape"
   | "rectSelect"
-  | "transform";
+  | "transform"
+  | "crop"
+  | "straighten";
 
 export interface HistoryEntry {
   id: string;
@@ -87,6 +90,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setActiveTool(tool) {
+    const doc = get().document;
+    if (tool === 'crop' && doc) {
+      startCrop(doc.meta.width, doc.meta.height);
+    }
     set({ activeTool: tool });
     if (tool !== 'rectSelect' && tool !== 'lasso') {
         // set({selectionPath: null});
