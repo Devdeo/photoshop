@@ -12,6 +12,8 @@ import { useEditorStore } from "@/state/useEditorStore";
 import { useBrushSettings } from "@/state/useBrushSettings";
 import { brushMask } from "@/core/rendering/brushUtils";
 import { getSelectionMask } from "@/core/selection/selectionState";
+import { clearLayerCache } from "../rendering/cacheStore";
+import { markDirty } from "../rendering/dirtyTracker";
 
 export function createBrushTool(): Tool {
   let drawing = false;
@@ -28,6 +30,8 @@ export function createBrushTool(): Tool {
     const selectionMask = getSelectionMask();
     const intX = Math.floor(x);
     const intY = Math.floor(y);
+    
+    markDirty(intX - radius, intY - radius, radius * 2, radius * 2);
   
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
@@ -70,6 +74,11 @@ export function createBrushTool(): Tool {
     const useMask = editingMaskLayerId === activeLayerId && layer.maskId;
     let targetBitmapId = layer.bitmapId;
 
+    clearLayerCache(activeLayerId);
+    if (useMask) {
+        clearLayerCache(layer.maskId!);
+    }
+
     if (useMask && doc.masks && layer.maskId && doc.masks[layer.maskId]) {
       targetBitmapId = doc.masks[layer.maskId]!.bitmapId;
     }
@@ -102,6 +111,11 @@ export function createBrushTool(): Tool {
 
     const useMask = editingMaskLayerId === activeLayerId && layer.maskId;
     let targetBitmapId = layer.bitmapId;
+    
+    clearLayerCache(activeLayerId);
+    if (useMask) {
+        clearLayerCache(layer.maskId!);
+    }
 
     if (useMask && doc.masks && layer.maskId && doc.masks[layer.maskId]) {
       targetBitmapId = doc.masks[layer.maskId]!.bitmapId;

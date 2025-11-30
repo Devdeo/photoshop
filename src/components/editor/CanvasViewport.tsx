@@ -16,6 +16,9 @@ import { createRasterLayerFromFile } from "@/core/file/imageLoader";
 import { computeTransformBox } from "@/core/transform/computeBox";
 import { getCropBox } from "@/core/crop/cropState";
 import { getStraightenAngle } from "@/core/tools/straightenTool";
+import { throttleAnimationFrame } from "@/core/performance/throttle";
+import { clearAllLayerCache } from "@/core/rendering/cacheStore";
+import { markDirty } from "@/core/rendering/dirtyTracker";
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -41,8 +44,9 @@ export function CanvasViewport() {
 
     let time = 0;
 
-    const draw = (now: number) => {
-      time = now / 50; // slow down animation
+    const draw = throttleAnimationFrame(() => {
+      if (!document) return;
+      time = performance.now() / 50; // slow down animation
 
       const rect = canvas.getBoundingClientRect();
       if (
@@ -52,15 +56,14 @@ export function CanvasViewport() {
         canvas.width = rect.width * window.devicePixelRatio;
         canvas.height = rect.height * window.devicePixelRatio;
         ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-      } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        markDirty(0, 0, document.meta.width, document.meta.height);
       }
       
       ctx.save();
       ctx.translate(offset.x, offset.y);
       ctx.scale(zoom, zoom);
 
-      renderDocument(ctx, document || null, selectionPath, time);
+      renderDocument(ctx, document, selectionPath, time);
 
       // Draw transform box for active layer
       if (document && activeLayerId && activeTool === 'transform') {
@@ -138,16 +141,19 @@ export function CanvasViewport() {
       }
 
       ctx.restore();
+    });
 
-      animationFrameRef.current = requestAnimationFrame(draw);
-    };
-
-    animationFrameRef.current = requestAnimationFrame(draw);
+    const loop = () => {
+        draw();
+        animationFrameRef.current = requestAnimationFrame(loop);
+    }
+    animationFrameRef.current = requestAnimationFrame(loop);
 
     return () => {
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
+      clearAllLayerCache();
     };
   }, [document, zoom, offset, selectionPath, activeLayerId, activeTool]);
 

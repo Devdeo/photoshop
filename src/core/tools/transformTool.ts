@@ -4,6 +4,8 @@ import { useEditorStore } from "@/state/useEditorStore";
 import { computeTransformBox } from "@/core/transform/computeBox";
 import { hitTestTransformHandles } from "@/core/transform/handleHitTest";
 import type { AnyLayer } from "../document/types";
+import { clearAllLayerCache } from "../rendering/cacheStore";
+import { markDirty } from "../rendering/dirtyTracker";
 
 export function createTransformTool(): Tool {
   let mode: "move" | "scale" | "rotate" | null = null;
@@ -43,6 +45,9 @@ export function createTransformTool(): Tool {
     const doc = state.document;
     const layerId = state.activeLayerId;
     if (!doc || !layerId) return;
+    
+    clearAllLayerCache();
+    markDirty(0, 0, doc.meta.width, doc.meta.height);
 
     let newLayer = { ...initial };
 

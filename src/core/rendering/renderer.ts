@@ -1,4 +1,3 @@
-
 // src/core/rendering/renderer.ts
 
 import type { DocumentState, AnyLayer, VectorLayer, TextLayer, RasterLayer, LayerMask } from "@/core/document/types";
@@ -8,101 +7,125 @@ import { drawMarchingAnts } from "../selection/marchingAnts";
 import { applyAdjustments } from "@/core/adjustments/filterEngine";
 import type { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
 import { applyMaskToBitmap } from "@/core/mask/maskEngine";
+import { clearDirty, getDirtyRegion, markDirty } from "./dirtyTracker";
+import { clearLayerCache, getLayerCache, setLayerCache } from "./cacheStore";
 
+function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d')!;
+  canvas.width = doc.meta.width;
+  canvas.height = doc.meta.height;
+
+  ctx.globalAlpha = layer.opacity;
+
+  const cx = layer.position.x + layer.size.width / 2;
+  const cy = layer.position.y + layer.size.height / 2;
+  ctx.translate(cx, cy);
+  ctx.rotate(layer.rotation * (Math.PI / 180));
+  ctx.translate(-cx, -cy);
+  ctx.translate(layer.position.x, layer.position.y);
+
+  if (layer.type === 'raster') {
+    const rLayer = layer as RasterLayer;
+    let bitmap = getBitmap(rLayer.bitmapId);
+
+    if (bitmap) {
+      if (doc.masks && rLayer.maskId && doc.masks[rLayer.maskId]) {
+        const maskDef = doc.masks[rLayer.maskId] as LayerMask;
+        bitmap = applyMaskToBitmap(bitmap, maskDef);
+      }
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = bitmap.width;
+      tempCanvas.height = bitmap.height;
+      tempCanvas.getContext('2d')?.putImageData(bitmap, 0, 0);
+      ctx.drawImage(tempCanvas, 0, 0, layer.size.width, layer.size.height);
+    }
+  } else if (layer.type === 'text') {
+    const tLayer = layer as TextLayer;
+    ctx.fillStyle = tLayer.color;
+    ctx.font = `${tLayer.fontSize}px system-ui`;
+    ctx.textAlign = tLayer.align;
+    ctx.fillText(tLayer.text || 'Text', 0, tLayer.fontSize);
+  } else if (layer.type === 'vector') {
+    const vLayer = layer as VectorLayer;
+    vLayer.shapes.forEach(shape => {
+      if (shape.type === 'rect') {
+        ctx.fillStyle = shape.fill;
+        ctx.strokeStyle = shape.stroke;
+        ctx.lineWidth = shape.strokeWidth;
+        ctx.beginPath();
+        ctx.rect(0, 0, vLayer.size.width, vLayer.size.height);
+        ctx.fill();
+        if (shape.strokeWidth > 0) ctx.stroke();
+      }
+    });
+  }
+  return canvas;
+}
 
 export function renderDocument(
   ctx: CanvasRenderingContext2D,
-  doc: DocumentState | null,
+  doc: DocumentState,
   selectionPath: Path2D | null,
-  time: number,
+  time: number
 ) {
-  const { canvas } = ctx;
+  const dirty = getDirtyRegion();
+  if (!dirty) {
+    if (selectionPath) {
+        // Redraw for marching ants animation
+        markDirty(0, 0, doc.meta.width, doc.meta.height);
+        renderDocument(ctx, doc, selectionPath, time);
+    }
+    return;
+  };
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#2b2b2b";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const { x1, y1, x2, y2 } = dirty;
+  const w = x2 - x1;
+  const h = y2 - y1;
 
-  if (!doc) return;
+  if (w <= 0 || h <= 0) return;
+
+  ctx.clearRect(x1, y1, w, h);
 
   const orderedLayers: AnyLayer[] = doc.layerOrder
     .map((id) => doc.layers[id])
     .filter(Boolean) as AnyLayer[];
-    
+
   const adjustments: AdjustmentLayer[] = [];
 
-  orderedLayers.forEach((layer) => {
-    if (!layer.visible) return;
-
-    if ((layer as any).type === "adjustment") {
-      adjustments.push(layer as any);
-      return;
+  for (const layer of orderedLayers) {
+    if (!layer.visible) {
+      clearLayerCache(layer.id);
+      continue;
     }
+    if (layer.type === 'adjustment') {
+      adjustments.push(layer as AdjustmentLayer);
+      clearLayerCache(layer.id); // Adjustments affect all subsequent layers
+      continue;
+    }
+    
+    let cached = getLayerCache(layer.id);
 
-    ctx.save();
-    ctx.globalAlpha = layer.opacity;
+    if (!cached) {
+      const singleLayerCanvas = renderLayerToCanvas(layer, doc);
 
-    // Apply transform
-    const cx = layer.position.x + layer.size.width / 2;
-    const cy = layer.position.y + layer.size.height / 2;
-    ctx.translate(cx, cy);
-    ctx.rotate(layer.rotation * (Math.PI / 180));
-    ctx.translate(-cx, -cy);
-    ctx.translate(layer.position.x, layer.position.y)
-
-
-    if (layer.type === "raster") {
-      const rLayer = layer as RasterLayer;
-      let bitmap = getBitmap(rLayer.bitmapId);
-      if (bitmap) {
-        // apply adjustments
-        adjustments.forEach(adj => {
-          if (bitmap) { // check again as it's reassigned
-            bitmap = applyAdjustments(bitmap, adj);
-          }
-        });
-        
-        // apply mask if exists
-        if (doc.masks && rLayer.maskId && doc.masks[rLayer.maskId]) {
-          const maskDef = doc.masks[rLayer.maskId] as LayerMask;
-          bitmap = applyMaskToBitmap(bitmap, maskDef);
-        }
-
-        // This is slow, but required for rotation/scaling
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = bitmap.width;
-        tempCanvas.height = bitmap.height;
-        tempCanvas.getContext('2d')?.putImageData(bitmap, 0, 0);
-
-        ctx.drawImage(tempCanvas, 0, 0, layer.size.width, layer.size.height);
+      if (adjustments.length > 0) {
+          const adjCtx = singleLayerCanvas.getContext('2d')!;
+          let bmp = adjCtx.getImageData(0, 0, singleLayerCanvas.width, singleLayerCanvas.height);
+          adjustments.forEach(adj => {
+              if (bmp) bmp = applyAdjustments(bmp, adj);
+          });
+          adjCtx.putImageData(bmp, 0, 0);
       }
+      
+      cached = singleLayerCanvas;
+      setLayerCache(layer.id, cached);
     }
 
-    if (layer.type === "text") {
-      const tLayer = layer as TextLayer;
-      ctx.fillStyle = tLayer.color;
-      ctx.font = `${tLayer.fontSize}px system-ui`;
-      ctx.textAlign = tLayer.align;
-      ctx.fillText(tLayer.text || "Text", 0, tLayer.fontSize);
-    }
+    ctx.drawImage(cached, x1, y1, w, h, x1, y1, w, h);
+  }
 
-    if (layer.type === "vector") {
-      const vLayer = layer as VectorLayer;
-      vLayer.shapes.forEach((shape) => {
-        if (shape.type === "rect") {
-          ctx.fillStyle = shape.fill;
-          ctx.strokeStyle = shape.stroke;
-          ctx.lineWidth = shape.strokeWidth;
-
-          ctx.beginPath();
-          ctx.rect(0, 0, vLayer.size.width, vLayer.size.height);
-          ctx.fill();
-          if (shape.strokeWidth > 0) ctx.stroke();
-        }
-      });
-    }
-
-    ctx.restore();
-  });
+  clearDirty();
 
   if (selectionPath) {
     drawMarchingAnts(ctx, selectionPath, time);

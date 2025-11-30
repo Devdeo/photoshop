@@ -6,6 +6,8 @@ import { useBrushSettings } from "@/state/useBrushSettings";
 import { brushMask } from "@/core/rendering/brushUtils";
 import { getSelectionMask } from "@/core/selection/selectionState";
 import { getBitmap, ensureBitmap } from "@/core/rendering/bitmapStore";
+import { clearLayerCache } from "../rendering/cacheStore";
+import { markDirty } from "../rendering/dirtyTracker";
 
 let samplePoint: { x: number; y: number } | null = null;
 
@@ -25,11 +27,15 @@ export function createHealTool(): Tool {
     const { size, hardness } = useBrushSettings.getState();
     const radius = size / 2;
     const mask = getSelectionMask();
+    const intX = Math.floor(x);
+    const intY = Math.floor(y);
+
+    markDirty(intX - radius, intY - radius, radius * 2, radius * 2);
 
     for (let j = -radius; j <= radius; j++) {
       for (let i = -radius; i <= radius; i++) {
-        const dstX = x + i;
-        const dstY = y + j;
+        const dstX = intX + i;
+        const dstY = intY + j;
 
         if (mask) {
           if (
@@ -92,6 +98,8 @@ export function createHealTool(): Tool {
     if (!doc || !activeLayerId) return;
     const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
+    
+    clearLayerCache(activeLayerId);
 
     if (e.buttons === 2) {
       sampleAt(e);
@@ -132,6 +140,8 @@ export function createHealTool(): Tool {
 
     const layer = doc.layers[activeLayerId];
     if (layer.type !== "raster") return;
+
+    clearLayerCache(activeLayerId);
 
     const target = getBitmap(layer.bitmapId);
     if (!target) return;
