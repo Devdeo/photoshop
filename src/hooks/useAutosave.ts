@@ -8,25 +8,25 @@ import { saveProjectToList } from "@/core/storage/localProjects";
 import { renderDocument } from "@/core/rendering/renderer";
 
 export default function useAutosave() {
-  const document = useEditorStore((s) => s.document);
+  const editorDocument = useEditorStore((s) => s.document);
 
   useEffect(() => {
-    if (!document) return;
+    if (!editorDocument) return;
 
     const id = setInterval(() => {
-      saveAutosave(document);
+      saveAutosave(editorDocument);
       
       const canvas = document.createElement("canvas");
       canvas.width = 160;
-      canvas.height = (document.meta.height / document.meta.width) * 160;
+      canvas.height = (editorDocument.meta.height / editorDocument.meta.width) * 160;
       const ctx = canvas.getContext("2d")!;
-      renderDocument(ctx, document, null, 0);
+      renderDocument(ctx, editorDocument, null, 0);
       const thumbnail = canvas.toDataURL("image/png");
 
-      saveProjectToList(document.meta.id, thumbnail);
+      saveProjectToList(editorDocument.meta.id, thumbnail);
 
     }, 5000); // autosave every 5 seconds
 
     return () => clearInterval(id);
-  }, [document]);
+  }, [editorDocument]);
 }
