@@ -1,6 +1,9 @@
 
 "use client";
 
+import { useState } from "react";
+import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
+import CommandPalette from "./CommandPalette";
 import { TopBar } from "./TopBar";
 import { LeftToolbar } from "./LeftToolbar";
 import { RightPanels } from "./RightPanels";
@@ -15,6 +18,12 @@ interface EditorShellProps {
 
 export function EditorShell({ projectId }: EditorShellProps) {
   useAutosave();
+
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useKeyboardShortcuts(() => {
+    setPaletteOpen((v) => !v);
+  });
 
   return (
     <div className="flex h-screen w-screen bg-muted overflow-hidden">
@@ -38,6 +47,7 @@ export function EditorShell({ projectId }: EditorShellProps) {
       <div className="w-80 border-l border-border bg-card">
         <RightPanels />
       </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }
