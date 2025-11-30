@@ -10,13 +10,15 @@ import {
 } from "@/core/selection/clipboard";
 import { useEffect, useState } from "react";
 import { createRasterLayerFromFile } from "@/core/file/imageLoader";
-import { exportDocumentAsPNG } from "@/core/file/imageExporter";
 import { saveAutosave, clearAutosave } from "@/core/storage/localAutosave";
 import { getCropBox, clearCrop } from "@/core/crop/cropState";
 import { applyCropToDocument } from "@/core/crop/cropLogic";
 import { getDisplacement, clearLiquify } from "@/core/liquify/liquifyState";
 import { applyLiquifyToBitmap } from "@/core/liquify/liquifyEngine";
 import { getBitmap, setBitmap } from "@/core/rendering/bitmapStore";
+import ExportDialog from "./ExportDialog";
+import { exportDocumentAsPNG } from "@/core/file/imageExporter";
+
 
 export function TopBar() {
   const undo = useEditorStore((s) => s.undo);
@@ -33,6 +35,7 @@ export function TopBar() {
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
   
   const [clipboardState, setClipboardState] = useState(hasClipboard());
+  const [exportOpen, setExportOpen] = useState(false);
   
   useEffect(() => {
     const interval = setInterval(() => {
@@ -194,20 +197,10 @@ export function TopBar() {
         </label>
 
         <button
-          onClick={async () => {
-            if (!document) return;
-            const blob = await exportDocumentAsPNG(document);
-            const url = URL.createObjectURL(blob);
-
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `${document.meta.id}.png`;
-            a.click();
-            URL.revokeObjectURL(url);
-          }}
+          onClick={() => setExportOpen(true)}
           className="px-2 py-1 bg-secondary rounded hover:bg-accent"
         >
-          Export PNG
+          Export
         </button>
         
         <span className="w-px h-4 bg-border mx-1" />
@@ -283,6 +276,7 @@ export function TopBar() {
           Reset
         </button>
       </div>
+      <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />
     </div>
   );
 }

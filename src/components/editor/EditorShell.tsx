@@ -11,6 +11,7 @@ import { CanvasViewport } from "./CanvasViewport";
 import { Logo } from "../icons/logo";
 import useAutosave from "@/hooks/useAutosave";
 import { HistoryTimeline } from "./BottomTimeline";
+import ExportDialog from "./ExportDialog";
 
 interface EditorShellProps {
   projectId: string;
