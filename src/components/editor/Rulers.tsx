@@ -16,20 +16,18 @@ export default function Rulers({ onCreateGuide }: RulersProps) {
     <>
       {/* Top ruler */}
       <div
-        className="absolute top-0 left-14 h-5 bg-card border-b border-border select-none cursor-row-resize z-30"
-        style={{ right: "20rem" }}
+        className="absolute top-0 left-12 h-5 bg-neutral-950 border-b border-neutral-800 select-none cursor-row-resize z-30"
+        style={{ right: "16rem" }} // width of right panel
         onMouseDown={(e) => {
-          // Adjust for component's top offset if it has one
           onCreateGuide("horizontal", e.clientY - 20); 
         }}
       />
 
       {/* Left ruler */}
       <div
-        className="absolute top-14 left-0 w-5 bg-card border-r border-border select-none cursor-col-resize z-30"
-        style={{ bottom: "7rem" }}
+        className="absolute top-10 left-0 w-5 bg-neutral-950 border-r border-neutral-800 select-none cursor-col-resize z-30"
+        style={{ bottom: "7rem" }} // height of bottom timeline
         onMouseDown={(e) => {
-          // Adjust for component's left offset
           onCreateGuide("vertical", e.clientX - 20); 
         }}
       />

@@ -168,12 +168,12 @@ export function CanvasViewport() {
 
   return (
     <div
-      className="w-full h-full flex items-center justify-center bg-muted/50 overflow-hidden"
+      className="w-full h-full flex items-center justify-center bg-neutral-900 overflow-hidden"
       onWheel={handleWheel}
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
     >
-      <div className="relative bg-background border border-border/20 shadow-lg"
+      <div className="relative bg-neutral-950 border border-neutral-700/50 shadow-lg"
         style={{
             width: document?.meta.width ?? 0,
             height: document?.meta.height ?? 0,

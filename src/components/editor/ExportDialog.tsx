@@ -58,8 +58,8 @@ export default function ExportDialog({ open, onClose }: ExportDialogProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex justify-center items-center">
-      <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-xl text-foreground space-y-6">
+    <div className="fixed inset-0 bg-black/60 z-50 flex justify-center items-center">
+      <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-6 w-full max-w-md shadow-2xl text-neutral-200 space-y-6">
         <h2 className="text-lg font-semibold">Export Image</h2>
 
         {/* Format */}
@@ -123,7 +123,7 @@ export default function ExportDialog({ open, onClose }: ExportDialogProps) {
           <Button onClick={onClose} variant="secondary">
             Cancel
           </Button>
-          <Button onClick={onExport}>Export</Button>
+          <Button onClick={onExport} variant="primary">Export</Button>
         </div>
       </div>
     </div>

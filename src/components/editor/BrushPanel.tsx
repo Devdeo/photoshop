@@ -12,19 +12,18 @@ export function BrushPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="font-semibold text-sm">Brush Settings</div>
+      <div className="font-semibold text-sm text-neutral-300">Brush Settings</div>
 
       <div className="space-y-2">
-        <Label htmlFor="color-picker" className="text-xs">
+        <Label className="text-xs text-neutral-400">
           Color
         </Label>
         <div className="flex items-center gap-2">
           <Input
-            id="color-picker"
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="w-10 h-10 p-1 bg-card border-border"
+            className="w-10 h-10 p-1 bg-neutral-900 border-neutral-700"
           />
           <Input
             type="text"
@@ -36,11 +35,10 @@ export function BrushPanel() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="size-slider" className="text-xs">
+        <Label className="text-xs text-neutral-400">
           Size: {size}px
         </Label>
         <Slider
-          id="size-slider"
           min={1}
           max={200}
           step={1}
@@ -50,11 +48,10 @@ export function BrushPanel() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="hardness-slider" className="text-xs">
+        <Label className="text-xs text-neutral-400">
           Hardness: {(hardness * 100).toFixed(0)}%
         </Label>
         <Slider
-          id="hardness-slider"
           min={0}
           max={1}
           step={0.01}

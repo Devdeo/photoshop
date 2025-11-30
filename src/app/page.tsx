@@ -20,13 +20,13 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="p-4 flex justify-between items-center border-b">
+    <div className="flex flex-col min-h-screen bg-neutral-950 text-neutral-200">
+      <header className="p-4 flex justify-between items-center border-b border-neutral-800">
         <div className="font-bold text-2xl">PIXFLOW</div>
         <nav>
-          <Button variant="default" asChild>
+          <Button variant="primary" asChild size="md">
             <Link href="/editor/new-project">
-              New Project <ArrowRight className="ml-2" />
+              New Project <ArrowRight className="ml-2 w-4 h-4" />
             </Link>
           </Button>
         </nav>
@@ -39,9 +39,9 @@ export default function LandingPage() {
               <Link
                 key={p.id}
                 href={`/editor/${p.id}`}
-                className="group block bg-card border rounded-lg overflow-hidden transition-all hover:shadow-lg hover:border-primary"
+                className="group block bg-neutral-900 border border-neutral-800 rounded-lg overflow-hidden transition-all hover:shadow-lg hover:border-indigo-500"
               >
-                <div className="aspect-video bg-muted overflow-hidden">
+                <div className="aspect-video bg-neutral-800 overflow-hidden">
                   <img
                     src={p.thumbnail}
                     alt={`Project ${p.id}`}
@@ -49,10 +49,10 @@ export default function LandingPage() {
                   />
                 </div>
                 <div className="p-3">
-                  <p className="text-sm font-medium truncate">
+                  <p className="text-sm font-medium truncate text-neutral-300">
                     Project: {p.id}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-xs text-neutral-500 mt-1">
                     Updated {new Date(p.updatedAt).toLocaleString()}
                   </p>
                 </div>
@@ -60,15 +60,15 @@ export default function LandingPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 border-2 border-dashed rounded-lg">
-            <p className="text-muted-foreground">No recent projects found.</p>
-            <p className="text-sm text-muted-foreground mt-2">
+          <div className="text-center py-12 border-2 border-dashed border-neutral-700 rounded-lg">
+            <p className="text-neutral-500">No recent projects found.</p>
+            <p className="text-sm text-neutral-500 mt-2">
               Start a new project to see it here.
             </p>
           </div>
         )}
       </main>
-      <footer className="p-4 text-center text-sm text-muted-foreground border-t">
+      <footer className="p-4 text-center text-sm text-neutral-600 border-t border-neutral-800">
         <p>&copy; 2024 PIXFLOW. All rights reserved.</p>
       </footer>
     </div>

@@ -3,6 +3,7 @@
 
 import { useEditorStore, type ToolId } from "@/state/useEditorStore";
 import { Brush, Eraser, Move, Type, Square, Lasso, MousePointer, Crop, RotateCcw, Copy, Droplet, Waves, Hand, Pen, MoveUpLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const tools: { id: ToolId; label: string; icon: React.ReactNode }[] = [
   { id: "move", label: "Pan", icon: <Move size={20} /> },
@@ -28,22 +29,20 @@ export function LeftToolbar() {
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
 
   return (
-    <div className="flex-1 flex flex-col items-center py-3 gap-2">
+    <div className="flex-1 flex flex-col items-center py-2 gap-1">
       {tools.map((tool) => {
         const isActive = activeTool === tool.id;
         return (
-          <button
+          <Button
             key={tool.id}
+            variant={isActive ? 'primary' : 'ghost'}
+            size="icon"
             onClick={() => setActiveTool(tool.id as any)}
-            className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-medium transition ${
-              isActive
-                ? "bg-primary text-primary-foreground"
-                : "text-foreground hover:bg-accent"
-            }`}
+            className={`w-8 h-8 ${isActive ? 'bg-indigo-500 text-black hover:bg-indigo-400' : 'text-neutral-400 hover:text-neutral-50 hover:bg-neutral-800'}`}
             title={tool.label}
           >
             {tool.icon}
-          </button>
+          </Button>
         );
       })}
     </div>

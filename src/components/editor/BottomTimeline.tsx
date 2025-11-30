@@ -20,15 +20,15 @@ export function HistoryTimeline() {
           key={entry.id}
           onClick={() => handleHistoryClick(entry, i)}
           className={`flex flex-col items-center justify-center cursor-pointer p-1 rounded-md ${
-            i === historyIndex ? "bg-primary/20" : "hover:bg-accent"
+            i === historyIndex ? "bg-indigo-500/20" : "hover:bg-neutral-800"
           }`}
         >
           <img
             src={entry.thumbnail}
             alt={entry.label}
-            className="w-20 h-12 object-contain rounded border bg-muted"
+            className="w-20 h-12 object-contain rounded border border-neutral-700 bg-neutral-900"
           />
-          <span className="text-[10px] text-muted-foreground mt-1 truncate max-w-20">
+          <span className="text-[10px] text-neutral-500 mt-1 truncate max-w-20">
             {entry.label}
           </span>
         </div>
@@ -39,7 +39,7 @@ export function HistoryTimeline() {
 
 export function BottomTimeline() {
   return (
-    <div className="h-full bg-card border-t">
+    <div className="h-full bg-neutral-950 border-t border-neutral-800">
         <HistoryTimeline />
     </div>
   );

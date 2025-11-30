@@ -56,60 +56,70 @@ export default function FiltersPanel() {
 
 
   return (
-    <div className="space-y-4">
-      <div className="font-semibold text-sm">Filters</div>
+    <div className="p-3 text-xs text-neutral-200 space-y-4">
+      <h2 className="text-sm font-semibold">Filters</h2>
       
       {/* Gaussian Blur */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <Label className="text-xs">Gaussian Blur</Label>
+      <div className="border-b border-neutral-800 pb-3">
+        <div className="flex items-center justify-between mb-2">
+          <Label>Gaussian Blur</Label>
           <Checkbox checked={filters.gaussian?.enabled ?? false} onCheckedChange={() => toggle("gaussian")} />
         </div>
         {filters.gaussian?.enabled && (
-          <Slider
-            min={0} max={40} step={0.5}
-            value={[filters.gaussian?.radius ?? 8]}
-            onValueChange={(v) => update("gaussian", "radius", v[0])}
-          />
+          <div className="space-y-3">
+            <Label className="text-neutral-400">Radius</Label>
+            <Slider
+              min={0} max={40} step={0.5}
+              value={[filters.gaussian?.radius ?? 8]}
+              onValueChange={(v) => update("gaussian", "radius", v[0])}
+            />
+          </div>
         )}
       </div>
 
       {/* Motion Blur */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <Label className="text-xs">Motion Blur</Label>
+      <div className="border-b border-neutral-800 pb-3">
+        <div className="flex items-center justify-between mb-2">
+          <Label>Motion Blur</Label>
           <Checkbox checked={filters.motion?.enabled ?? false} onCheckedChange={() => toggle("motion")} />
         </div>
         {filters.motion?.enabled && (
-          <>
-            <Label className="text-xs">Angle: {filters.motion?.angle?.toFixed(0) ?? 0}°</Label>
-            <Slider
-              min={0} max={360}
-              value={[filters.motion?.angle ?? 0]}
-              onValueChange={(v) => update("motion", "angle", v[0])}
-            />
-            <Label className="text-xs">Distance: {filters.motion?.distance?.toFixed(0) ?? 10}px</Label>
-            <Slider
-              min={0} max={100}
-              value={[filters.motion?.distance ?? 10]}
-              onValueChange={(v) => update("motion", "distance", v[0])}
-            />
-          </>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-neutral-400">Angle</Label>
+              <Slider
+                min={0} max={360}
+                value={[filters.motion?.angle ?? 0]}
+                onValueChange={(v) => update("motion", "angle", v[0])}
+              />
+            </div>
+            <div>
+              <Label className="text-neutral-400">Distance</Label>
+              <Slider
+                min={0} max={100}
+                value={[filters.motion?.distance ?? 10]}
+                onValueChange={(v) => update("motion", "distance", v[0])}
+              />
+            </div>
+          </div>
         )}
       </div>
 
       {/* Box Blur */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <Label className="text-xs">Box Blur</Label>
+      <div className="border-b border-neutral-800 pb-3">
+        <div className="flex items-center justify-between mb-2">
+          <Label>Box Blur</Label>
           <Checkbox checked={filters.box?.enabled ?? false} onCheckedChange={() => toggle("box")} />
         </div>
         {filters.box?.enabled && (
-          <Slider
-            min={0} max={30}
-            value={[filters.box?.size ?? 5]}
-            onValueChange={(v) => update("box", "size", v[0])}
-          />
+          <div className="space-y-3">
+            <Label className="text-neutral-400">Size</Label>
+            <Slider
+              min={0} max={30}
+              value={[filters.box?.size ?? 5]}
+              onValueChange={(v) => update("box", "size", v[0])}
+            />
+          </div>
         )}
       </div>
 

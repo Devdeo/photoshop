@@ -53,11 +53,11 @@ export function TextPanel() {
 
   return (
     <div className="p-3 space-y-4 text-xs">
-      <div className="font-semibold text-sm">Text</div>
+      <div className="font-semibold text-sm text-neutral-300">Text</div>
 
       {/* Content */}
       <div className="space-y-2">
-        <Label htmlFor="text-content" className="text-xs">Content</Label>
+        <Label htmlFor="text-content" className="text-xs text-neutral-400">Content</Label>
         <Textarea
           id="text-content"
           value={t.text}
@@ -69,7 +69,7 @@ export function TextPanel() {
 
       {/* Font family */}
       <div className="space-y-2">
-        <Label htmlFor="font-family-select" className="text-xs">Font</Label>
+        <Label htmlFor="font-family-select" className="text-xs text-neutral-400">Font</Label>
         <Select
           value={t.fontFamily}
           onValueChange={(v) => update({ fontFamily: v })}
@@ -90,7 +90,7 @@ export function TextPanel() {
       {/* Size & color */}
       <div className="flex gap-2">
         <div className="flex-1 space-y-2">
-          <Label htmlFor="font-size-input" className="text-xs">Size</Label>
+          <Label htmlFor="font-size-input" className="text-xs text-neutral-400">Size</Label>
           <Input
             id="font-size-input"
             type="number"
@@ -102,7 +102,7 @@ export function TextPanel() {
           />
         </div>
         <div className="w-16 space-y-2">
-          <Label htmlFor="color-input" className="text-xs">Color</Label>
+          <Label htmlFor="color-input" className="text-xs text-neutral-400">Color</Label>
           <Input
             id="color-input"
             type="color"
@@ -137,7 +137,7 @@ export function TextPanel() {
 
       {/* Align */}
       <div className="space-y-2">
-        <Label className="text-xs">Align</Label>
+        <Label className="text-xs text-neutral-400">Align</Label>
         <div className="flex gap-1">
           {(["left", "center", "right"] as const).map((a) => (
             <Button
@@ -155,7 +155,7 @@ export function TextPanel() {
       {/* Line height & letter spacing */}
       <div className="flex gap-4">
         <div className="flex-1 space-y-2">
-          <Label htmlFor="line-height-slider" className="text-xs">
+          <Label htmlFor="line-height-slider" className="text-xs text-neutral-400">
             Line Height: {t.lineHeight.toFixed(2)}×
           </Label>
           <Slider
@@ -169,7 +169,7 @@ export function TextPanel() {
           />
         </div>
         <div className="flex-1 space-y-2">
-          <Label htmlFor="letter-spacing-slider" className="text-xs">
+          <Label htmlFor="letter-spacing-slider" className="text-xs text-neutral-400">
             Spacing: {t.letterSpacing.toFixed(1)} px
           </Label>
           <Slider

@@ -4,6 +4,18 @@
 import { useEditorStore } from "@/state/useEditorStore";
 import type { AnyLayer, LayerMask, GroupLayer } from "@/core/document/types";
 import { ensureBitmap } from "@/core/rendering/bitmapStore";
+import { Eye, Folder, Type, Square, Image as ImageIcon, Waves, SlidersHorizontal, Shapes } from "lucide-react";
+
+function LayerTypeIcon({ type }: { type: AnyLayer['type']}) {
+  switch (type) {
+    case 'raster': return <ImageIcon className="w-3 h-3" />;
+    case 'vector': return <Shapes className="w-3 h-3" />;
+    case 'text': return <Type className="w-3 h-3" />;
+    case 'group': return <Folder className="w-3 h-3" />;
+    case 'adjustment': return <SlidersHorizontal className="w-3 h-3" />;
+    default: return <Square className="w-3 h-3" />;
+  }
+}
 
 export function LayerItem({ layerId, depth }: { layerId: string, depth: number }) {
     const document = useEditorStore((s) => s.document);
@@ -51,9 +63,7 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
       const maskBitmapId = "mask-bitmap-" + maskId;
       const w = doc.meta.width;
       const h = doc.meta.height;
-      const imageData = new ImageData(w, h);
-      imageData.data.fill(255);
-      ensureBitmap(maskBitmapId, w, h);
+      ensureBitmap(maskBitmapId, w, h).data.fill(255);
     
       const maskDef: LayerMask = {
         id: maskId,
@@ -82,11 +92,11 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
       return (
         <div>
           <div
-            className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-xs ${isActive ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}
+            className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[11px] ${isActive ? "bg-neutral-800 text-neutral-50" : "hover:bg-neutral-900 text-neutral-300"}`}
             style={{ paddingLeft: `${depth * 12 + 8}px` }}
             onClick={() => setActiveLayer(layerId)}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 truncate">
               <button onClick={(e) => {
                 e.stopPropagation();
                 const updatedLayer = { ...groupLayer, collapsed: !groupLayer.collapsed };
@@ -94,10 +104,11 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
               }}>
                 {groupLayer.collapsed ? '▶' : '▼'}
               </button>
-              <span>{layer.name}</span>
+              <LayerTypeIcon type={layer.type} />
+              <span className="truncate">{layer.name}</span>
             </div>
             <button onClick={(e) => { e.stopPropagation(); toggleLayerVisibility(layerId); }}>
-              {layer.visible ? "👁" : "🚫"}
+              <Eye className={`w-3.5 h-3.5 ${layer.visible ? "text-neutral-300" : "text-neutral-700"}`} />
             </button>
           </div>
           {!groupLayer.collapsed && groupLayer.childrenIds.map(childId => (
@@ -109,15 +120,18 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
     
     return (
       <div
-        className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-xs ${isActive ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}
+        className={`flex items-center justify-between px-2 py-1 rounded cursor-pointer text-[11px] ${isActive ? "bg-neutral-800 text-neutral-50" : "hover:bg-neutral-900 text-neutral-300"}`}
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
         onClick={() => setActiveLayer(layerId)}
       >
-        <span>{layer.name}</span>
+        <div className="flex items-center gap-2 truncate">
+            <LayerTypeIcon type={layer.type} />
+            <span className="truncate">{layer.name}</span>
+        </div>
 
         <div className="flex items-center gap-2">
           <button onClick={(e) => { e.stopPropagation(); toggleLayerVisibility(layerId); }}>
-            {layer.visible ? "👁" : "🚫"}
+            <Eye className={`w-3.5 h-3.5 ${layer.visible ? "text-neutral-300" : "text-neutral-700"}`} />
           </button>
           <button onClick={(e) => { e.stopPropagation(); handleToggleMask(); }} className="text-xs">
             🎭
@@ -128,9 +142,9 @@ export function LayerItem({ layerId, depth }: { layerId: string, depth: number }
                 e.stopPropagation();
                 setEditingMaskLayer(editingMaskLayerId === layerId ? null : layerId);
               }}
-              className={`text-[10px] px-1 rounded ${editingMaskLayerId === layerId ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}
+              className={`text-[10px] px-1 rounded ${editingMaskLayerId === layerId ? "bg-indigo-500 text-black" : "bg-neutral-700 text-neutral-300"}`}
             >
-              edit mask
+              Mask
             </button>
           )}
         </div>

@@ -19,6 +19,7 @@ import { applyLiquifyToBitmap } from "@/core/liquify/liquifyEngine";
 import { getBitmap, setBitmap } from "@/core/rendering/bitmapStore";
 import ExportDialog from "../ExportDialog";
 import { renderDocument } from "@/core/rendering/renderer";
+import { Button } from "@/components/ui/button";
 
 
 export function TopBar() {
@@ -69,35 +70,37 @@ export function TopBar() {
   const selectionExists = !!getSelectionMask() && !!selectionPath;
 
   return (
-    <div className="h-14 border-b border-border flex items-center justify-between px-4 bg-card">
+    <div className="h-10 border-b border-neutral-800 bg-neutral-950 flex items-center justify-between px-3 gap-3">
       {/* Left */}
       <div className="flex items-center gap-3 text-sm">
-        <span className="font-semibold">Pixflow Editor</span>
-        <span className="text-xs text-muted-foreground">
+        <span className="font-semibold text-neutral-300">Pixflow</span>
+        <span className="text-xs text-neutral-500">
           {document ? document.meta.name : "Loading..."}
         </span>
       </div>
 
       {/* Center */}
-      <div className="flex items-center gap-3 text-xs">
-        <button
+      <div className="flex items-center gap-2 text-xs">
+        <Button
           onClick={undo}
-          className="px-2 py-1 bg-secondary rounded hover:bg-accent"
+          variant="secondary"
+          size="sm"
         >
           Undo
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={redo}
-          className="px-2 py-1 bg-secondary rounded hover:bg-accent"
+          variant="secondary"
+          size="sm"
         >
           Redo
-        </button>
+        </Button>
 
-        <span className="w-px h-4 bg-border mx-1" />
+        <span className="w-px h-4 bg-neutral-700 mx-1" />
 
         {activeTool === "crop" && (
           <>
-            <button
+            <Button
               onClick={() => {
                 const crop = getCropBox();
                 if (!crop || !document) return;
@@ -108,26 +111,28 @@ export function TopBar() {
                 clearCrop();
                 setActiveTool("move");
               }}
-              className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700"
+              variant="primary"
+              size="sm"
             >
               Apply Crop
-            </button>
+            </Button>
 
-            <button
+            <Button
               onClick={() => {
                 clearCrop();
                 setActiveTool("move");
               }}
-              className="px-3 py-1 bg-destructive text-destructive-foreground rounded hover:bg-destructive/90"
+              variant="secondary"
+              size="sm"
             >
               Cancel
-            </button>
+            </Button>
           </>
         )}
         
         {activeTool === "liquify" && (
           <>
-            <button
+            <Button
               onClick={() => {
                 const disp = getDisplacement();
                 if (!disp || !document || !activeLayerId) return;
@@ -146,121 +151,120 @@ export function TopBar() {
                 setDocument({ ...document });
                 setActiveTool("move");
               }}
-              className="px-3 py-1 bg-green-500 rounded text-black"
+              variant="primary"
+              size="sm"
             >
               Apply
-            </button>
+            </Button>
         
-            <button
+            <Button
               onClick={() => {
                 clearLiquify();
                 setActiveTool("move");
               }}
-              className="px-3 py-1 bg-neutral-700 rounded"
+              variant="secondary"
+              size="sm"
             >
               Cancel
-            </button>
+            </Button>
           </>
         )}
 
-        <label className="px-2 py-1 bg-secondary rounded hover:bg-accent cursor-pointer">
-          Open
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
+        <Button variant="secondary" size="sm" asChild>
+          <label className="cursor-pointer">
+            Open
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
 
-              const layer = await createRasterLayerFromFile(file);
-              addNewLayer(layer);
-              pushHistory("Open image");
-            }}
-          />
-        </label>
+                const layer = await createRasterLayerFromFile(file);
+                addNewLayer(layer);
+                pushHistory("Open image");
+              }}
+            />
+          </label>
+        </Button>
 
-        <button
+        <Button
           onClick={() => setExportOpen(true)}
-          className="px-2 py-1 bg-secondary rounded hover:bg-accent"
+          variant="secondary"
+          size="sm"
         >
           Export
-        </button>
+        </Button>
         
-        <span className="w-px h-4 bg-border mx-1" />
+        <span className="w-px h-4 bg-neutral-700 mx-1" />
 
-        <button
+        <Button
           onClick={handleCopy}
-          className={`px-2 py-1 rounded ${
-            selectionExists
-              ? "bg-secondary hover:bg-accent"
-              : "bg-muted text-muted-foreground cursor-not-allowed"
-          }`}
+          variant="secondary"
+          size="sm"
           disabled={!selectionExists}
         >
           Copy
-        </button>
+        </Button>
 
-        <button
+        <Button
           onClick={handlePaste}
-          className={`px-2 py-1 rounded ${
-            clipboardState
-              ? "bg-secondary hover:bg-accent"
-              : "bg-muted text-muted-foreground cursor-not-allowed"
-          }`}
+          variant="secondary"
+          size="sm"
           disabled={!clipboardState}
         >
           Paste
-        </button>
+        </Button>
 
-        <button
+        <Button
           onClick={handleDeselect}
-          className={`px-2 py-1 rounded ${
-            selectionExists
-              ? "bg-secondary hover:bg-accent"
-              : "bg-muted text-muted-foreground cursor-not-allowed"
-          }`}
+          variant="secondary"
+          size="sm"
           disabled={!selectionExists}
         >
           Deselect
-        </button>
+        </Button>
         
-        <span className="w-px h-4 bg-border mx-1" />
+        <span className="w-px h-4 bg-neutral-700 mx-1" />
         
-        <button
+        <Button
           onClick={async () => {
             if (document) {
                 saveAutosave(document);
             }
           }}
-          className="px-2 py-1 bg-secondary rounded hover:bg-accent"
+          variant="secondary"
+          size="sm"
         >
-          Save Now
-        </button>
+          Save
+        </Button>
 
-        <button
+        <Button
           onClick={() => {
             if (confirm("Are you sure you want to reset the project? All unsaved changes will be lost.")) {
               clearAutosave();
               location.reload();
             }
           }}
-          className="px-2 py-1 bg-destructive/80 text-destructive-foreground rounded hover:bg-destructive"
+          variant="danger"
+          size="sm"
         >
           Reset
-        </button>
+        </Button>
       </div>
 
       {/* Right */}
       <div className="flex items-center gap-2 text-xs">
-        <span className="text-muted-foreground">Zoom:</span>
-        <span className="font-medium">{(zoom * 100).toFixed(0)}%</span>
-        <button
+        <span className="text-neutral-500">Zoom:</span>
+        <span className="font-medium text-neutral-300">{(zoom * 100).toFixed(0)}%</span>
+        <Button
           onClick={() => setZoom(1)}
-          className="px-2 py-1 bg-secondary rounded hover:bg-accent"
+          variant="secondary"
+          size="sm"
         >
           Reset
-        </button>
+        </Button>
       </div>
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />
     </div>

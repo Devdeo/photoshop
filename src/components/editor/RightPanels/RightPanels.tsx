@@ -32,12 +32,12 @@ export function RightPanels() {
 
 
   return (
-    <div className="h-full flex flex-col gap-4 p-3 text-sm">
+    <div className="h-full flex flex-col">
       <div className="flex-1 min-h-0">
         <LayersPanel />
       </div>
       
-      <div className="border-t border-border pt-3 space-y-4 overflow-y-auto">
+      <div className="border-t border-neutral-800 p-3 space-y-4 overflow-y-auto h-1/2">
         {showBrushPanel && <BrushPanel />}
         {showTextPanel && <TextPanel />}
         {activeLayer?.type === "vector" && <ShapePanel />}
@@ -53,8 +53,8 @@ export function RightPanels() {
         {showFiltersPanel && !showSmudgePanel && !showLiquifyPanel && <FiltersPanel />}
 
         {!showBrushPanel && !showTextPanel && !showAdjustmentsPanel && !showVectorPanel && !activeLayer && (
-          <div className="text-muted-foreground text-xs">
-            Tool / layer settings will appear here…
+          <div className="text-xs text-neutral-500">
+            Select a layer to see its properties. Tool settings will also appear here.
           </div>
         )}
       </div>

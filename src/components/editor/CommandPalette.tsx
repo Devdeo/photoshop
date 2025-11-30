@@ -132,9 +132,9 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center pt-24 bg-black/50">
-      <div className="w-full max-w-md rounded-xl bg-card border border-border shadow-xl overflow-hidden">
-        <div className="border-b border-border">
+    <div className="fixed inset-0 z-40 flex items-start justify-center pt-24 bg-black/60">
+      <div className="w-full max-w-md rounded-xl bg-neutral-950 border border-neutral-800 shadow-xl overflow-hidden">
+        <div className="border-b border-neutral-800">
           <input
             autoFocus
             value={query}
@@ -143,12 +143,12 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
               setSelectedIndex(0);
             }}
             placeholder="Type a command…"
-            className="w-full bg-secondary text-sm px-3 py-2 outline-none text-foreground placeholder:text-muted-foreground"
+            className="w-full bg-neutral-900 text-sm px-3 py-2 outline-none text-neutral-200 placeholder:text-neutral-500"
           />
         </div>
         <div className="max-h-64 overflow-y-auto">
           {filtered.length === 0 ? (
-            <div className="px-3 py-3 text-xs text-muted-foreground">
+            <div className="px-3 py-3 text-xs text-neutral-500">
               No commands found.
             </div>
           ) : (
@@ -161,8 +161,8 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 }}
                 className={`w-full text-left px-3 py-2 text-xs ${
                   idx === selectedIndex
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card text-card-foreground hover:bg-accent"
+                    ? "bg-indigo-500 text-black"
+                    : "bg-neutral-950 text-neutral-300 hover:bg-neutral-900"
                 }`}
               >
                 {cmd.label}

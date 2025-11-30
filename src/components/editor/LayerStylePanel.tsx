@@ -9,7 +9,7 @@ import type { LayerStyles } from "@/core/document/types";
 
 function StyleSection({ title, enabled, onToggle, children }: { title: string, enabled: boolean, onToggle: () => void, children: React.ReactNode }) {
   return (
-    <div className="border-b border-border pb-3">
+    <div className="border-b border-neutral-800 pb-3">
       <div className="flex items-center justify-between mb-2">
         <Label className="text-sm font-medium">{title}</Label>
         <Checkbox checked={enabled} onCheckedChange={onToggle} />
@@ -22,7 +22,7 @@ function StyleSection({ title, enabled, onToggle, children }: { title: string, e
 function SliderSetting({ label, value, min, max, step = 1, onChange }: { label: string, value: number, min: number, max: number, step?: number, onChange: (v: number) => void }) {
   return (
     <div>
-      <div className="mb-1 text-xs text-muted-foreground">{label}: {value.toFixed(2)}</div>
+      <div className="mb-1 text-xs text-neutral-400">{label}: {value.toFixed(2)}</div>
       <Slider
         value={[value]}
         min={min}
@@ -38,12 +38,12 @@ function SliderSetting({ label, value, min, max, step = 1, onChange }: { label: 
 function ColorSetting({ label, value, onChange }: { label: string, value: string, onChange: (v: string) => void }) {
   return (
     <div>
-      <div className="mb-1 text-xs text-muted-foreground">{label}</div>
+      <div className="mb-1 text-xs text-neutral-400">{label}</div>
       <Input
         type="color"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-8 rounded p-1"
+        className="w-full h-8 p-1 bg-neutral-900 border-neutral-700"
       />
     </div>
   );
@@ -79,7 +79,7 @@ export default function LayerStylePanel() {
   }
 
   return (
-    <div className="p-3 space-y-4 text-foreground text-xs">
+    <div className="p-3 space-y-4 text-neutral-200 text-xs">
       <div className="font-semibold text-sm">Layer Styles</div>
 
       {/* Drop Shadow */}
