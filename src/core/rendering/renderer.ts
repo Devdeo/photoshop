@@ -1,6 +1,6 @@
 // src/core/rendering/renderer.ts
 
-import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask } from "@/core/document/types";
+import type { DocumentState, AnyLayer, TextLayer, RasterLayer, LayerMask, GroupLayer, SmartObjectLayer } from "@/core/document/types";
 import { getBitmap } from "./bitmapStore";
 import { drawMarchingAnts } from "../selection/marchingAnts";
 import { applyAdjustments } from "@/core/adjustments/filterEngine";
@@ -13,9 +13,13 @@ import { applyLiquifyToBitmap } from "../liquify/liquifyEngine";
 import { renderVectorLayer } from "../vector/renderPath";
 import { useEditorStore } from "@/state/useEditorStore";
 
-function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasElement {
+async function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): Promise<HTMLCanvasElement | null> {
+  if (layer.type === 'group') return null;
+
   const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  
   canvas.width = doc.meta.width;
   canvas.height = doc.meta.height;
 
@@ -85,11 +89,31 @@ function renderLayerToCanvas(layer: AnyLayer, doc: DocumentState): HTMLCanvasEle
     }
   } else if (layer.type === 'vector') {
     renderVectorLayer(ctx, layer as any);
+  } else if (layer.type === 'smartobject') {
+    const soLayer = layer as SmartObjectLayer;
+    let cachedSO = getLayerCache(soLayer.id + '-so-render');
+    if (!cachedSO) {
+        const tempCanvas = await renderDocumentToCanvas(soLayer.sourceDoc);
+        cachedSO = tempCanvas;
+        setLayerCache(soLayer.id + '-so-render', cachedSO);
+    }
+    ctx.drawImage(cachedSO, 0, 0, soLayer.size.width, soLayer.size.height);
   }
+
   return canvas;
 }
 
-export function renderDocument(
+async function renderDocumentToCanvas(doc: DocumentState): Promise<HTMLCanvasElement> {
+    const canvas = document.createElement("canvas");
+    canvas.width = doc.meta.width;
+    canvas.height = doc.meta.height;
+    const ctx = canvas.getContext('2d')!;
+    await renderDocument(ctx, doc, null, 0);
+    return canvas;
+}
+
+
+export async function renderDocument(
   ctx: CanvasRenderingContext2D,
   doc: DocumentState,
   selectionPath: Path2D | null,
@@ -111,9 +135,21 @@ export function renderDocument(
 
   ctx.clearRect(x1, y1, w, h);
 
-  const orderedLayers: AnyLayer[] = doc.layerOrder
-    .map((id) => doc.layers[id])
-    .filter(Boolean) as AnyLayer[];
+  const orderedLayers: AnyLayer[] = [];
+  function flattenLayers(layerIds: string[]) {
+      for (const id of layerIds) {
+          const layer = doc.layers[id];
+          if (!layer || !layer.visible) continue;
+
+          if (layer.type === 'group' && !(layer as GroupLayer).collapsed) {
+              flattenLayers((layer as GroupLayer).childrenIds);
+          } else {
+              orderedLayers.push(layer);
+          }
+      }
+  }
+  flattenLayers(doc.layerOrder);
+
 
   const adjustments: AdjustmentLayer[] = [];
 
@@ -122,7 +158,7 @@ export function renderDocument(
       clearLayerCache(layer.id);
       continue;
     }
-    if ((layer as any).type === 'adjustment') {
+    if (layer.type === 'adjustment') {
       adjustments.push(layer as AdjustmentLayer);
       // Adjustments affect all subsequent layers, so we need to clear their cache
       orderedLayers.forEach(l => {
@@ -136,21 +172,24 @@ export function renderDocument(
     let cached = getLayerCache(layer.id);
 
     if (!cached) {
-      const singleLayerCanvas = renderLayerToCanvas(layer, doc);
-
-      if (adjustments.length > 0 && (layer.type === 'raster' || layer.type === 'vector')) {
-          const adjCtx = singleLayerCanvas.getContext('2d')!;
-          let bmp = adjCtx.getImageData(0, 0, singleLayerCanvas.width, singleLayerCanvas.height);
-          adjustments.forEach(adj => {
-              if (bmp) bmp = applyAdjustments(bmp, adj);
-          });
-          adjCtx.putImageData(bmp, 0, 0);
+      const singleLayerCanvas = await renderLayerToCanvas(layer, doc);
+      if (singleLayerCanvas) {
+        if (adjustments.length > 0 && (layer.type === 'raster' || layer.type === 'vector' || layer.type === 'smartobject')) {
+            const adjCtx = singleLayerCanvas.getContext('2d')!;
+            let bmp = adjCtx.getImageData(0, 0, singleLayerCanvas.width, singleLayerCanvas.height);
+            adjustments.forEach(adj => {
+                if (bmp) bmp = applyAdjustments(bmp, adj);
+            });
+            adjCtx.putImageData(bmp, 0, 0);
+        }
+        
+        cached = singleLayerCanvas;
+        setLayerCache(layer.id, cached);
       }
-      
-      cached = singleLayerCanvas;
-      setLayerCache(layer.id, cached);
     }
     
+    if (!cached) continue;
+
     const disp = getDisplacement();
     if (disp && layer.id === useEditorStore.getState().activeLayerId) {
       const liveCtx = cached.getContext('2d', { willReadFrequently: true })!;

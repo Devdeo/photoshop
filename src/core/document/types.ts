@@ -10,7 +10,7 @@ export type BlendMode =
   | "softLight"
   | "hardLight";
 
-export type LayerType = "raster" | "vector" | "text" | "group" | "adjustment";
+export type LayerType = "raster" | "vector" | "text" | "group" | "adjustment" | "smartobject";
 
 export interface LayerMask {
   id: string;
@@ -57,14 +57,22 @@ export interface TextLayer extends BaseLayer {
 export interface GroupLayer extends BaseLayer {
   type: "group";
   childrenIds: string[];
+  collapsed: boolean;
 }
+
+export interface SmartObjectLayer extends BaseLayer {
+  type: "smartobject";
+  sourceDoc: DocumentState;
+}
+
 
 export type AnyLayer =
   | RasterLayer
   | TextLayer
   | GroupLayer
   | VecLayer
-  | AdjustmentLayer;
+  | AdjustmentLayer
+  | SmartObjectLayer;
 
 export interface DocumentMeta {
   id: string;
