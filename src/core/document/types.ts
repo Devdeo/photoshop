@@ -8,7 +8,7 @@ export type BlendMode =
   | "softLight"
   | "hardLight";
 
-export type LayerType = "raster" | "vector" | "text" | "group";
+export type LayerType = "raster" | "vector" | "text" | "group" | "adjustment";
 
 export interface BaseLayer {
   id: string;
@@ -21,6 +21,11 @@ export interface BaseLayer {
     x: number;
     y: number;
   };
+  size: {
+    width: number;
+    height: number;
+  };
+  rotation: number; // degrees
 }
 
 export interface RasterLayer extends BaseLayer {

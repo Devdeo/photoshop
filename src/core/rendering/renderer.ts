@@ -33,12 +33,21 @@ export function renderDocument(
     if (!layer.visible) return;
 
     if ((layer as any).type === "adjustment") {
-      adjustments.push(layer as AdjustmentLayer);
+      adjustments.push(layer as any);
       return;
     }
 
     ctx.save();
     ctx.globalAlpha = layer.opacity;
+
+    // Apply transform
+    const cx = layer.position.x + layer.size.width / 2;
+    const cy = layer.position.y + layer.size.height / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate(layer.rotation * (Math.PI / 180));
+    ctx.translate(-cx, -cy);
+    ctx.translate(layer.position.x, layer.position.y)
+
 
     if (layer.type === "raster") {
       const rLayer = layer as RasterLayer;
@@ -50,7 +59,14 @@ export function renderDocument(
             bitmap = applyAdjustments(bitmap, adj);
           }
         });
-        ctx.putImageData(bitmap, layer.position.x, layer.position.y);
+
+        // This is slow, but required for rotation/scaling
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = bitmap.width;
+        tempCanvas.height = bitmap.height;
+        tempCanvas.getContext('2d')?.putImageData(bitmap, 0, 0);
+
+        ctx.drawImage(tempCanvas, 0, 0, layer.size.width, layer.size.height);
       }
     }
 
@@ -59,12 +75,11 @@ export function renderDocument(
       ctx.fillStyle = tLayer.color;
       ctx.font = `${tLayer.fontSize}px system-ui`;
       ctx.textAlign = tLayer.align;
-      ctx.fillText(tLayer.text || "Text", layer.position.x, layer.position.y);
+      ctx.fillText(tLayer.text || "Text", 0, tLayer.fontSize);
     }
 
     if (layer.type === "vector") {
       const vLayer = layer as VectorLayer;
-      ctx.translate(layer.position.x, layer.position.y);
       vLayer.shapes.forEach((shape) => {
         if (shape.type === "rect") {
           ctx.fillStyle = shape.fill;
@@ -72,7 +87,7 @@ export function renderDocument(
           ctx.lineWidth = shape.strokeWidth;
 
           ctx.beginPath();
-          ctx.rect(shape.x, shape.y, shape.width, shape.height);
+          ctx.rect(0, 0, vLayer.size.width, vLayer.size.height);
           ctx.fill();
           if (shape.strokeWidth > 0) ctx.stroke();
         }

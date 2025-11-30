@@ -7,6 +7,7 @@ import type {
   DocumentState,
   RasterLayer,
 } from "@/core/document/types";
+import { ensureBitmap } from "@/core/rendering/bitmapStore";
 
 export default function useEditorInit(projectId: string) {
   const document = useEditorStore((s) => s.document);
@@ -16,6 +17,11 @@ export default function useEditorInit(projectId: string) {
     if (document) return;
 
     const now = Date.now();
+    const width = 1280;
+    const height = 720;
+
+    const bitmapId = "background-bitmap";
+    ensureBitmap(bitmapId, width, height);
 
     const baseLayer: RasterLayer = {
       id: "layer-1",
@@ -24,16 +30,18 @@ export default function useEditorInit(projectId: string) {
       visible: true,
       opacity: 1,
       blendMode: "normal",
-      bitmapId: "background-bitmap", // placeholder
+      bitmapId: bitmapId, 
       position: { x: 0, y: 0 },
+      size: { width, height },
+      rotation: 0,
     };
 
     const doc: DocumentState = {
       meta: {
         id: projectId,
         name: `Project ${projectId}`,
-        width: 1280,
-        height: 720,
+        width: width,
+        height: height,
         createdAt: now,
         updatedAt: now,
       },

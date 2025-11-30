@@ -2,8 +2,7 @@
 "use client";
 
 import { useEditorStore } from "@/state/useEditorStore";
-import type { AnyLayer } from "@/core/document/types";
-import { AdjustmentLayer } from "@/core/adjustments/adjustmentTypes";
+import type { AnyLayer, AdjustmentLayer } from "@/core/document/types";
 
 export function LayersPanel() {
   const document = useEditorStore((s) => s.document);
@@ -16,7 +15,7 @@ export function LayersPanel() {
     return <div className="text-muted-foreground text-xs">No document</div>;
   }
 
-  const { layers, layerOrder } = document;
+  const { layers, layerOrder, meta } = document;
 
   function handleAddLayer() {
     const id = "layer-" + crypto.randomUUID().slice(0, 6);
@@ -29,6 +28,8 @@ export function LayersPanel() {
       blendMode: "normal",
       bitmapId: "placeholder",
       position: { x: 0, y: 0 },
+      size: { width: meta.width, height: meta.height },
+      rotation: 0,
     };
     addLayer(newLayer);
     setActiveLayer(id);
@@ -49,7 +50,7 @@ export function LayersPanel() {
         <button
           onClick={() => {
             const id = "adj-" + crypto.randomUUID().slice(0, 6);
-            const adj: AdjustmentLayer = {
+            const adj: any = {
               id,
               type: "adjustment",
               name: "Adjustments",
@@ -57,6 +58,8 @@ export function LayersPanel() {
               opacity: 1,
               blendMode: "normal",
               position: { x: 0, y: 0 },
+              size: { width: 0, height: 0},
+              rotation: 0,
               brightness: 0,
               contrast: 0,
               exposure: 0,
@@ -76,6 +79,7 @@ export function LayersPanel() {
       <div className="flex-1 overflow-y-auto space-y-1">
         {[...layerOrder].reverse().map((id) => {
           const layer = layers[id];
+          if (!layer) return null;
           const isActive = activeLayerId === id;
 
           return (

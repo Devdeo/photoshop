@@ -38,6 +38,8 @@ export function createShapeTool(): Tool {
       opacity: 1,
       blendMode: "normal",
       position: { x: start.x, y: start.y },
+      size: { width: 1, height: 1 },
+      rotation: 0,
       shapes: [shape],
     };
 
@@ -67,16 +69,20 @@ export function createShapeTool(): Tool {
     const y2 = e.y;
     const x1 = layer.position.x;
     const y1 = layer.position.y;
+    
+    const width = x2 - x1;
+    const height = y2 - y1;
 
     const newShape: VectorShape = {
       ...shape,
-      width: x2 - x1,
-      height: y2 - y1,
+      width: width,
+      height: height,
     };
 
     const updatedLayer: VectorLayer = {
       ...layer,
       shapes: [newShape],
+      size: {width, height}
     };
 
     const newDoc = {

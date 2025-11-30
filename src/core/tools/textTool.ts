@@ -19,6 +19,8 @@ export function createTextTool(): Tool {
       opacity: 1,
       blendMode: "normal",
       position: { x: e.x, y: e.y },
+      size: { width: 150, height: 50 },
+      rotation: 0,
       text: "New Text",
       fontSize: 32,
       color: "#ffffff",

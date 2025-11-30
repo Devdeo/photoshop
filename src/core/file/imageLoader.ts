@@ -3,7 +3,7 @@ import { setBitmap } from "../rendering/bitmapStore";
 import type { RasterLayer } from "@/core/document/types";
 
 export async function loadImageAsBitmap(file: File): Promise<ImageData> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement("canvas");
@@ -17,6 +17,10 @@ export async function loadImageAsBitmap(file: File): Promise<ImageData> {
       resolve(imageData);
       URL.revokeObjectURL(img.src);
     };
+    img.onerror = (err) => {
+        reject(err);
+        URL.revokeObjectURL(img.src);
+    }
     img.src = URL.createObjectURL(file);
   });
 }
@@ -38,5 +42,7 @@ export async function createRasterLayerFromFile(file: File): Promise<RasterLayer
     blendMode: "normal",
     bitmapId,
     position: { x: 0, y: 0 },
+    size: { width: bitmap.width, height: bitmap.height },
+    rotation: 0,
   };
 }

@@ -12,8 +12,8 @@ import { useEditorStore } from "@/state/useEditorStore";
 import { renderDocument } from "@/core/rendering/renderer";
 import { getToolById } from "@/core/tools/registry";
 import type { PointerData, ToolContext } from "@/core/tools/ToolBase";
-import { drawMarchingAnts } from "@/core/selection/marchingAnts";
 import { createRasterLayerFromFile } from "@/core/file/imageLoader";
+import { computeTransformBox } from "@/core/transform/computeBox";
 
 export function CanvasViewport() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -21,6 +21,7 @@ export function CanvasViewport() {
 
   const document = useEditorStore((s) => s.document);
   const activeTool = useEditorStore((s) => s.activeTool);
+  const activeLayerId = useEditorStore((s) => s.activeLayerId);
   const zoom = useEditorStore((s) => s.zoom);
   const offset = useEditorStore((s) => s.offset);
   const selectionPath = useEditorStore((s) => s.selectionPath);
@@ -58,6 +59,45 @@ export function CanvasViewport() {
       ctx.scale(zoom, zoom);
 
       renderDocument(ctx, document || null, selectionPath, time);
+
+      // Draw transform box for active layer
+      if (document && activeLayerId && activeTool === 'transform') {
+        const activeLayer = document.layers[activeLayerId];
+        if (activeLayer) {
+          const box = computeTransformBox(activeLayer);
+
+          ctx.save();
+          ctx.strokeStyle = "white";
+          ctx.lineWidth = 1 / zoom;
+
+          // draw bounding box
+          ctx.beginPath();
+          ctx.moveTo(box[0].x, box[0].y);
+          ctx.lineTo(box[1].x, box[1].y);
+          ctx.lineTo(box[2].x, box[2].y);
+          ctx.lineTo(box[3].x, box[3].y);
+          ctx.closePath();
+          ctx.stroke();
+
+          // draw handles
+          ctx.fillStyle = "white";
+          const handleSize = 8 / zoom;
+          box.forEach((p) => {
+            ctx.fillRect(p.x - handleSize/2, p.y - handleSize/2, handleSize, handleSize);
+          });
+
+          // rotate handle
+          const rotDist = 30 / zoom;
+          const rotHandleY = box[1].y - ((box[1].y - box[0].y) / (box[1].x - box[0].x)) * rotDist;
+          const rotHandleX = box[1].x + rotDist;
+
+          ctx.beginPath();
+          ctx.arc(rotHandleX, rotHandleY, handleSize/2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
       
       ctx.restore();
 
@@ -71,7 +111,7 @@ export function CanvasViewport() {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [document, zoom, offset, selectionPath]);
+  }, [document, zoom, offset, selectionPath, activeLayerId, activeTool]);
 
   const tool = getToolById(activeTool);
 
