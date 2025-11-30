@@ -85,11 +85,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   history: [],
   historyIndex: -1,
 
-  setDocument(doc) {
-    set({ document: doc });
-  },
+  setDocument: (doc) => set({ document: doc }),
 
-  setActiveTool(tool) {
+  setActiveTool: (tool) => {
     const doc = get().document;
     if (tool === 'crop' && doc) {
       startCrop(doc.meta.width, doc.meta.height);
@@ -100,11 +98,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
   },
   
-  setSelectionPath(path) {
-    set({ selectionPath: path });
-  },
+  setSelectionPath: (path) => set({ selectionPath: path }),
 
-  updateLayer(id, fn) {
+  updateLayer: (id, fn) => {
     const doc = get().document;
     if (!doc) return;
 
@@ -117,7 +113,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ document: newDoc });
   },
 
-  updateLayerPosition(id, x, y) {
+  updateLayerPosition: (id, x, y) => {
     const doc = get().document;
     if (!doc) return;
     const layer = doc.layers[id];
@@ -139,20 +135,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ document: newDoc });
   },
 
-  setEditingMaskLayer(layerId) {
-    set({ editingMaskLayerId: layerId });
-  },
+  setEditingMaskLayer: (layerId) => set({ editingMaskLayerId: layerId }),
 
-  setZoom(zoom) {
+  setZoom: (zoom) => {
     const clamped = Math.min(Math.max(zoom, 0.1), 8);
     set({ zoom: clamped });
   },
 
-  setOffset(x, y) {
-    set({ offset: { x, y } });
-  },
+  setOffset: (x, y) => set({ offset: { x, y } }),
 
-  addLayer(layer) {
+  addLayer: (layer) => {
     const doc = get().document;
     if (!doc) return;
 
@@ -165,7 +157,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ document: newDoc });
   },
 
-  addNewLayer(layer) {
+  addNewLayer: (layer) => {
     const doc = get().document;
     if (!doc) return;
   
@@ -178,11 +170,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ document: newDoc, activeLayerId: layer.id });
   },
 
-  setActiveLayer(id) {
-    set({ activeLayerId: id, editingMaskLayerId: null });
-  },
+  setActiveLayer: (id) => set({ activeLayerId: id, editingMaskLayerId: null }),
 
-  toggleLayerVisibility(id) {
+  toggleLayerVisibility: (id) => {
     const doc = get().document;
     if (!doc) return;
 
@@ -197,7 +187,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ document: newDoc });
   },
 
-  pushHistory(label) {
+  pushHistory: (label) => {
     const state = get();
     if (!state.document) return;
 
@@ -218,7 +208,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  undo() {
+  undo: () => {
     const state = get();
     if (state.historyIndex <= 0) return;
 
@@ -229,7 +219,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  redo() {
+  redo: () => {
     const state = get();
     if (state.historyIndex >= state.history.length - 1) return;
 
@@ -240,7 +230,5 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
   
-  setHistoryIndex(index) {
-    set({ historyIndex: index });
-  },
+  setHistoryIndex: (index) => set({ historyIndex: index }),
 }));
